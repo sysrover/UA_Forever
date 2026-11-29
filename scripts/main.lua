@@ -1255,6 +1255,9 @@ event_frame:SetScript("OnEvent", function (self, event, ...)
             prepare_fojji(true)
         end
         if spoken.handles_addon(loaded_addon) then prepare_spoken() end
+        if loaded_addon == "Questie" and questie.prepare_tracker then questie.prepare_tracker() end
+        if loaded_addon == "Questie" and questie.prepare_map_tooltip then questie.prepare_map_tooltip() end
+        if loaded_addon == "QuestieTrace" and questie.prepare_trace then questie.prepare_trace() end
         if loaded_addon == "Blizzard_PTRFeedback" and self.uaForeverLoginReady then
             tooltip_feedback_adapter.prepare()
         end
@@ -1303,6 +1306,9 @@ event_frame:SetScript("OnEvent", function (self, event, ...)
         utils.prepare()
         options.prepare()
         if questie.prepare then questie.prepare() end
+        if questie.prepare_tracker then questie.prepare_tracker() end
+        if questie.prepare_map_tooltip then questie.prepare_map_tooltip() end
+        if questie.prepare_trace then questie.prepare_trace() end
         prepare_spoken()
         prepare_fojji()
         dev_log.prepare()

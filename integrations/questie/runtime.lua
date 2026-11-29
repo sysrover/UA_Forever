@@ -1,6 +1,8 @@
 local _, addon_table = ...
 local questie = addon_table.use("questie")
 local options = addon_table.use("options")
+local runtime = addon_table.use("translation_runtime")
+local localized_trace
 
 local function translate_existing(_, source)
     if source:find("%", 1, true) then return end
@@ -62,9 +64,46 @@ questie.available = function ()
         and addons.GetAddOnMetadata("Questie", "X-QuestieDB-Contract") == "5"
 end
 
+local function enabled()
+    return options.can_translate("translate_questie", "translate_string") and questie.available()
+end
+
+questie.prepare_trace = function ()
+    if not enabled() then return end
+    local core = _G.QuestieTraceCore
+    local l10n = core and core.l10n
+    if type(l10n) ~= "table" or localized_trace == l10n
+        or type(l10n.GetUILocale) ~= "function" or type(l10n.translations) ~= "table" then return end
+    local locale = l10n.GetUILocale()
+    if type(locale) ~= "string" then return end
+
+    -- QuestieTrace has its own dictionary and resolves UI strings independently.
+    local trace = addon_table.questie_trace_locale_uk
+    for source, translated in pairs(trace.translations) do
+        local entry = l10n.translations[source]
+        if type(entry) == "table" then entry[locale] = translated end
+    end
+    localized_trace = l10n
+
+    -- The XML OnLoad has already assigned the consent text and button labels.
+    -- Write only those regions and leave the native buttons' behavior intact.
+    local frame = _G.QuestieTraceConsentFrame
+    if not frame then return end
+    runtime.set_fallback_text(frame.Text, trace.translations[trace.consent])
+    runtime.set_fallback_text(frame.AcceptButton, trace.yes)
+    runtime.set_fallback_text(frame.DeclineButton, trace.no)
+
+    -- The native OnShow sizes this dialog from its text. Repeat that sizing
+    -- for an already visible dialog without reopening it.
+    if not runtime.combat_locked() and runtime.can_write_text(frame) then
+        pcall(function ()
+            if frame:IsVisible() and type(frame.OnShow) == "function" then frame:OnShow() end
+        end)
+    end
+end
+
 questie.prepare = function ()
-    if _G.QUESTIE_LOCALES_OVERRIDE or not options.can_translate("translate_questie", "translate_string")
-        or not questie.available() then return end
+    if _G.QUESTIE_LOCALES_OVERRIDE or not enabled() then return end
 
     -- Publish before Questie's login initializer snapshots its UI locale
     -- and forwards these lookups to the Forever database provider.

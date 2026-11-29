@@ -1073,3 +1073,38 @@ addon_table.questie_locale_uk = {
     ["Prints whether you are eligibile to do a quest"] = "Показує, чи доступне вам завдання",
     ["Prints Questie and client version info"] = "Показує версії Questie та клієнта",
 }
+
+local trace_consent = "Help improve Questie by allowing QuestieTrace to collect anonymized gameplay data, such as quest progress, positions, and loot. Your data stays on your machine unless you choose to export and share it. Do you want to help out Questie?"
+addon_table.questie_trace_locale_uk = {
+    consent = trace_consent,
+    yes = "Так",
+    no = "Ні",
+    translations = {
+        [trace_consent] = "Дозвольте QuestieTrace збирати знеособлені ігрові дані, щоб допомогти поліпшити Questie. Це дані про перебіг завдань, місцеположення та здобич. Дані зберігаються на вашому пристрої, доки ви самі не вирішите їх експортувати й передати. Хочете допомогти Questie?",
+        ["Thank you for helping improve Questie! Your gameplay data is being collected locally on this device."] = "Дякуємо, що допомагаєте поліпшити Questie! Ігрові дані збираються локально на цьому пристрої.",
+        ["Data collection is disabled. Use \"/qlt consent\" to change this."] = "Збирання даних вимкнено. Щоб змінити це, виконайте /qlt consent.",
+        ["You declined data collection. If you change your mind, run \"/qlt consent\"."] = "Ви відмовилися від збирання даних. Якщо передумаєте, виконайте /qlt consent.",
+        ["Data collection is disabled (previously declined). Use \"/qlt consent\" to re-enable."] = "Збирання даних вимкнено за вашим попереднім вибором. Щоб увімкнути його, виконайте /qlt consent.",
+        ["Allow data collection"] = "Дозволити збирання даних",
+        ["Allow QuestieTrace to collect anonymized gameplay data, such as quest progress, positions, and loot. Your data stays on your machine unless you choose to export and share it."] = "Дозволити QuestieTrace збирати знеособлені ігрові дані про перебіг завдань, місцеположення та здобич. Дані зберігаються на вашому пристрої, доки ви самі не вирішите їх експортувати й передати.",
+        ["It is time to share your trace data again. Each submission only covers what happened so far, so please keep submitting regularly. %s"] = "Час знову поділитися записаними даними. Кожне надсилання охоплює лише події, записані на той момент. Надсилайте дані регулярно. %s",
+        ["Click here to open the export window"] = "Натисніть, щоб відкрити вікно експорту",
+        ["Export data"] = "Експорт даних",
+        ["Open export window"] = "Відкрити вікно експорту",
+        ["Open the window to review and share the data QuestieTrace has collected."] = "Відкрити вікно, щоб переглянути дані QuestieTrace та поділитися ними.",
+        ["QuestieTrace Export"] = "Експорт даних QuestieTrace",
+        ["Copy the text below and submit it at the URL above. Please do this again each time this window has new data to share, since one submission only covers what happened up to that point. This helps us build the Questie database. Player and guild names are never included."] = "Скопіюйте текст нижче й надішліть його за адресою вгорі. Повторюйте це, коли тут з’являються нові дані. Кожне надсилання охоплює лише вже записані події. Це допомагає наповнювати базу Questie. Імена гравців та назви гільдій до даних не включаються.",
+        ["Close"] = "Закрити",
+        ["Closes this window without marking the data as reported. You can reopen it later to submit the same data."] = "Закриває вікно без позначки про надсилання. Ви зможете відкрити його знову й надіслати ті самі дані.",
+        ["I reported this"] = "Дані надіслано",
+        ["Only click this after you have copied the text above and submitted it at the URL. This marks the data as reported so it will not be shown again."] = "Натисніть лише після того, як скопіюєте текст вище й надішлете його за вказаною адресою. Дані буде позначено як надіслані, і вони більше тут не з’являться.",
+        ["Nothing new to share yet. Keep playing and check back later."] = "Нових даних ще немає. Продовжуйте грати й перевірте згодом.",
+        ["Preparing export..."] = "Підготовка експорту…",
+        ["Events captured: %s"] = "Записано подій: %s",
+        ["Time recorded: %s"] = "Тривалість запису: %s",
+        ["Quests accepted: %s"] = "Прийнято завдань: %s",
+        ["Quests turned in: %s"] = "Здано завдань: %s",
+        ["ERROR: Client does not have required codec support (C_EncodingUtil, Enum.CompressionMethod, LibDeflate)"] = "ПОМИЛКА: клієнт не підтримує потрібні засоби кодування (C_EncodingUtil, Enum.CompressionMethod, LibDeflate)",
+        ["ERROR: Encoding failed: %s"] = "ПОМИЛКА: не вдалося закодувати дані: %s",
+    },
+}
