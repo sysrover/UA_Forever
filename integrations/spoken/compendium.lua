@@ -19,8 +19,12 @@ local places_lists = setmetatable({}, { __mode = "kv" })
 local wrapped_tabs = setmetatable({}, { __mode = "k" })
 local wrapped_pages = setmetatable({}, { __mode = "k" })
 
-local part_fields = { accept = 2, complete = 5 }
-local part_labels = { accept = locale.QUEST_PART_ACCEPT, complete = locale.QUEST_PART_COMPLETE }
+local part_fields = { accept = 2, progress = 4, complete = 5 }
+local part_labels = {
+    accept = locale.QUEST_PART_ACCEPT,
+    progress = locale.QUEST_PART_PROGRESS,
+    complete = locale.QUEST_PART_COMPLETE,
+}
 local quest_groups = {
     ["Ahn'Qiraj War"] = "Війна в Ан'Кіражі",
     Invasion = "Вторгнення",
@@ -194,6 +198,7 @@ local function part_context(part)
     if label == _G.QUEST_DESCRIPTION or label == locale.QUEST_PART_ACCEPT or label == "Description" then
         return nil, "accept"
     end
+    if label == locale.QUEST_PART_PROGRESS or label == "Progress" then return nil, "progress" end
     if label == locale.QUEST_PART_COMPLETE or label == "Completion" then return nil, "complete" end
 end
 
