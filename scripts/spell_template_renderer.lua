@@ -63,6 +63,8 @@ local function match_dynamic_token(text)
         or text:match("^%$%d*[A-Za-z]~?%d+%.%d+")
         or text:match("^%$%d*[A-Za-z]~?%d+")
         or text:match("^%$<[%a_][%w_]*>")
+        or text:match("^%$ec%d+")
+        or text:match("^%$ecim")
         -- Skill tooltips use multi-letter values outside formula braces too.
         or text:match("^%$sk%d+")
         or text:match("^%$PL")

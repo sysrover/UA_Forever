@@ -505,6 +505,7 @@ local function rewrite_generic_lines(tooltip, line_count, first_index,
         if not micro_cache then micro_cache = {}; micro_translation_cache[tooltip] = micro_cache end
     end
     local social_tooltip = is_social_player_tooltip(tooltip)
+    local transmog = runtime_flags and runtime_flags.transmog
     runtime.metric("line_passes", tooltip, tooltip.uaForeverGeneration)
 
     for index = first_index or 1, line_count do
@@ -552,6 +553,22 @@ local function rewrite_generic_lines(tooltip, line_count, first_index,
                     cached_right.kind, cached_right.provenance
             end
             if not left_stable and not left_cached then
+                local preserve_title = transmog and transmog.preserve_title and index == 1
+                if preserve_title and safe_string(left) and left == transmog.source then
+                    translated_left, left_kind = transmog.translated, "context"
+                elseif transmog and transmog.label and safe_string(left) then
+                    translated_left, left_kind = transmog.label(left), "pattern"
+                elseif transmog and transmog.item_lines and index > 1 and safe_string(left) then
+                    if index == 2 and transmog.progress then
+                        translated_left, left_kind = transmog.progress(left, strings.find_ui_translation), "pattern"
+                    end
+                    if not translated_left then
+                        local item_text = item_client_db.get_name_by_english(left)
+                        if item_text then
+                            translated_left, left_kind, left_category = utils.cap(item_text), "domain", "item"
+                        end
+                    end
+                end
                 -- Recent allies write the player's current location as a plain
                 -- AddLine, without structured zone data. Keep the name row native.
                 if social_tooltip and index > 1 and safe_string(left) then
@@ -568,7 +585,7 @@ local function rewrite_generic_lines(tooltip, line_count, first_index,
                         if translated_left then left_kind = "pattern" end
                     end
                 end
-                if not translated_left then
+                if not translated_left and not preserve_title then
                     translated_left, _, left_kind, _, _, _, left_provenance =
                         strings.find_ui_translation(left, left_region)
                     if not translated_left and tooltip == _G.SettingsTooltip then
@@ -1721,6 +1738,12 @@ local function translate_generic_tooltip_content(tooltip)
         local _, identity_line = translate_player_tooltip_identity(tooltip)
         rewrite_generic_lines(tooltip, nil, identity_line
             or tooltip.uaForeverReservedFirst or 2)
+        return
+    end
+    local transmog = addon_table.use("transmog_ui")
+    local transmog_context = transmog.tooltip_context and transmog.tooltip_context(tooltip)
+    if transmog_context then
+        rewrite_generic_lines(tooltip, nil, 1, nil, nil, nil, nil, { transmog = transmog_context })
         return
     end
 

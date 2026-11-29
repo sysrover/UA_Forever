@@ -27,6 +27,36 @@ local function ranked_trainer_requirement(value, translate_name)
 end
 
 addonTable.forever_surface_ui = {
+    transmog = {
+        slot_title = function (source, lookup)
+            local slot, option = source:match("^(.-) %((.+)%)$")
+            local translated_slot = (slot or source) == "Back" and "Плащ"
+                or slot and lookup(slot)
+            if not option then return translated_slot end
+            local translated_option = option == "Leather" and "Шкіра" or lookup(option)
+            if translated_slot or translated_option then
+                return (translated_slot or slot) .. " (" .. (translated_option or option) .. ")"
+            end
+        end,
+        outfit_name = function (index)
+            return "Образ " .. index
+        end,
+        purchase_limit = function (source)
+            local limit = source:match("^Max (%d+) outfit slots? reached%.$")
+                or source:match("^Max (%d+) |4outfit slot:outfit slots; reached%.$")
+            if not limit then return end
+            local template = addonTable.forever_ui["Max %d |4outfit slot:outfit slots; reached."]
+            return addonTable.use("spell_template_renderer").format_arguments(template, tonumber(limit))
+        end,
+        set_progress = function (source, lookup)
+            local label, progress = source:match("^(.-)( |c%x%x%x%x%x%x%x%x%(%d+/%d+%)|r)$")
+            local translated = label and lookup(label)
+            if translated then return translated .. progress end
+        end,
+        situation_options = {
+            ["Clear"] = "Ясно",
+        },
+    },
     barber = {
         tooltip_line = function (source, lookup)
             local name = source:match("^Source: (.+)$")

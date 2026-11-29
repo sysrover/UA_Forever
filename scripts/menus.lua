@@ -183,6 +183,8 @@ local function menu_policy(menu, owner)
     elseif tag then
         if tag:match("^MENU_UNIT_") or tag:match("^MENU_SOCIAL_UI_") then
             section = "social_ui"
+        elseif tag:match("^MENU_TRANSMOG_") then
+            section = "character_ui"
         elseif tag:match("^MENU_COOLDOWN_SETTINGS_") or tag:match("^COOLDOWN_VIEWER_")
             or tag:match("^GROUP_BUFF_FILTER_") or tag:match("^MENU_GROUP_BUFF_FILTER_")
             or tag:match("^MENU_DAMAGE_METER_") then
@@ -346,6 +348,17 @@ local function translate_menu_label(region)
         return
     end
     if source ~= state.definition.source and not policy.settings_menu then return end
+    if policy.tag == "MENU_TRANSMOG_SITUATION" then
+        local translated = addon_table.use("transmog_ui").situation_option(expected, source)
+        if translated and translated ~= source then
+            runtime.apply(region, {
+                owner = "ui", slot = "ui.action", source = source, translated = translated,
+                priority = runtime.PRIORITY.CONTEXT, section = policy.section,
+                option = "translate_string", defer_if_protected = false, after_apply = fit_menu_label,
+            })
+        end
+        return
+    end
     local plain = source:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
     if policy.names[plain] then return end
     -- Highlight radios may already have a truncated display caption. Resolve
@@ -483,6 +496,10 @@ local function prepare_menu_description(_, owner, root)
         state.policy = policy
         local source_ok, source = pcall(util.GetElementText, description)
         state.source = source_ok and runtime.safe_string_or_nil(source) or nil
+        if policy.tag == "MENU_TRANSMOG_SITUATION" and state.source then
+            local _, preserve = addon_table.use("transmog_ui").situation_option(description)
+            if preserve then policy.names[state.source] = true end
+        end
         if policy.settings_menu then
             local ok, label = pcall(function () return description:GetData().label end)
             state.source = ok and runtime.safe_string_or_nil(label) or state.source
