@@ -37,6 +37,7 @@ local profession_recipe_adapter = addon_table.use("profession_recipe_adapter")
 local character_adapter = addon_table.use("tooltip_character_adapter")
 local tooltip_diagnostics = addon_table.use("tooltip_diagnostics")
 local fojji = addon_table.use("fojji")
+local questie = addon_table.use("questie")
 local hooks = addon_table.use("translation_hooks").bind("tooltips")
 local tooltips = addon_table.use("tooltips")
 local utils = addon_table.use("utils")
@@ -108,6 +109,13 @@ local function begin_tooltip(tooltip, key, force)
     return true
 end
 
+tooltips.begin_external_quest_tooltip = function (tooltip, key, dedicated)
+    if not tooltip.uaForeverSessionKey then
+        begin_tooltip(tooltip, key)
+        if dedicated then tooltip.uaForeverKind = "questie" end
+    end
+end
+
 local function reapply_cached_surface(tooltip, native_item_only)
     if not tooltip or tooltip.uaForeverShowOriginal
         or options.is_bilingual_tooltip() then return false end
@@ -138,12 +146,15 @@ local function reapply_cached_surface(tooltip, native_item_only)
     return true
 end
 
-local function sync_tooltip_original_state(tooltip)
-    if not tooltip or not tooltip.uaForeverSessionKey then return false end
-    local show = original_modifier_held() or not options.can_translate()
-    if tooltip.uaForeverShowOriginal == show then return false end
-    tooltip.uaForeverShowOriginal = show
+local function show_tooltip_claims(tooltip, show, current_questie)
     runtime.for_each_claim(tooltip, function (region, claim)
+        local questie_claim = claim and claim.owner == "questie-tooltip"
+        if questie_claim then
+            if current_questie == nil then
+                current_questie = questie.tooltip_current and questie.tooltip_current(tooltip) or false
+            end
+            if not current_questie then return end
+        end
         local disabled = claim and claim.option
             and not options.can_translate(claim.option)
         for _, option in ipairs(claim and claim.options or {}) do
@@ -151,8 +162,16 @@ local function sync_tooltip_original_state(tooltip)
         end
         runtime.show_original(region,
             show or disabled or (options.is_bilingual_tooltip()
-                and claim.owner ~= "ptr-feedback"))
+                and claim and claim.owner ~= "ptr-feedback" and not questie_claim))
     end)
+end
+
+local function sync_tooltip_original_state(tooltip)
+    if not tooltip or not tooltip.uaForeverSessionKey then return false end
+    local show = original_modifier_held() or not options.can_translate()
+    if tooltip.uaForeverShowOriginal == show then return false end
+    tooltip.uaForeverShowOriginal = show
+    show_tooltip_claims(tooltip, show)
     return true
 end
 
@@ -1651,7 +1670,7 @@ local function translate_generic_tooltip_content(tooltip)
     if not tooltip.uaForeverSessionKey then begin_tooltip(tooltip, "generic") end
     local calendar = addon_table.use("calendar_ui")
     if calendar.translate_tooltip and calendar.translate_tooltip(tooltip) then return true end
-    if tooltip.uaForeverShowOriginal then return end
+    if tooltip.uaForeverShowOriginal or tooltip.uaForeverKind == "questie" then return end
     if tooltip.uaForeverKind == "profession-recipe" then
         if type(profession_recipe_adapter.refresh_tooltip) == "function" then
             profession_recipe_adapter.refresh_tooltip(tooltip)
@@ -2981,7 +3000,8 @@ tooltips.prepare = function ()
 
     local modifier_frame = CreateFrame("Frame")
     local function update_activity()
-        if tooltip_work_enabled() then modifier_frame:RegisterEvent("MODIFIER_STATE_CHANGED")
+        if tooltip_work_enabled() or options.can_translate("translate_questie", "translate_string") then
+            modifier_frame:RegisterEvent("MODIFIER_STATE_CHANGED")
         else modifier_frame:UnregisterEvent("MODIFIER_STATE_CHANGED") end
     end
     if options.on_activity_change then options.on_activity_change("tooltip-modifier-events", update_activity) end
@@ -2995,8 +3015,14 @@ end
 tooltips.refresh_active = function ()
     local show = original_modifier_held() or not options.can_translate()
     local refreshed, previous_widths = {}, {}
+    if questie.refresh_map_tooltips then questie.refresh_map_tooltips() end
     local function refresh_tooltip(tooltip)
         if not tooltip or refreshed[tooltip] then return end
+        local current_questie
+        if tooltip.uaForeverKind == "questie" then
+            current_questie = questie.tooltip_current and questie.tooltip_current(tooltip)
+            if not current_questie then return end
+        end
         if tooltip.uaForeverKind == "equipment-slot" then
             local ok, owner, shown = pcall(function ()
                 return tooltip:GetOwner(), tooltip:IsShown()
@@ -3025,16 +3051,7 @@ tooltips.refresh_active = function ()
             previous_widths[tooltip] = layout.safe_dimension(tooltip, "GetWidth")
         end
         tooltip.uaForeverShowOriginal = show
-        runtime.for_each_claim(tooltip, function (region, claim)
-            local disabled = claim and claim.option
-                and not options.can_translate(claim.option)
-            for _, option in ipairs(claim and claim.options or {}) do
-                if not options.can_translate(option) then disabled = true end
-            end
-            runtime.show_original(region,
-                show or disabled or (options.is_bilingual_tooltip()
-                    and claim.owner ~= "ptr-feedback"))
-        end)
+        show_tooltip_claims(tooltip, show, current_questie)
         tooltip_font_strings[tooltip] = nil
         local used = {}
         for _, fallback in pairs(tooltip.uaForeverFallback or {}) do
@@ -3109,7 +3126,7 @@ tooltips.refresh_active = function ()
                 safe_process(tooltip, { uaForeverID = tooltip.uaForeverID,
                     id = tooltip.uaForeverID, spellID = tooltip.uaForeverID },
                     tooltip.uaForeverKind)
-            else
+            elseif tooltip.uaForeverKind ~= "questie" then
                 translate_generic_tooltip_content(tooltip)
             end
             -- The native post-call normally ends with Show(), which lays out

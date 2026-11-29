@@ -2,5 +2,7 @@
     <Script file="locale_uk.lua"/>
     <Script file="runtime.lua"/>
     <Script file="tracker.lua"/>
+    <Script file="tooltip_text.lua"/>
+    <Script file="tooltip_rows.lua"/>
     <Script file="map_tooltip.lua"/>
 </Ui>

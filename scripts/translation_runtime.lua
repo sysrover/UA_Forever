@@ -977,10 +977,13 @@ local function apply_translation(region, spec)
         end
         font_ready = font_ok == true
     end
-    writing[region] = true
-    local ok = write_profiled_text(set_text, region, display)
-    writing[region] = nil
-    runtime.metric("set_text_calls", spec.surface, generation)
+    local ok = true
+    if not spec.adopt_visible then
+        writing[region] = true
+        ok = write_profiled_text(set_text, region, display)
+        writing[region] = nil
+        runtime.metric("set_text_calls", spec.surface, generation)
+    end
     if not ok then
         record_runtime_result(region, spec, source, translated, "SetText завершився помилкою")
         return false
