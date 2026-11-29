@@ -69,6 +69,7 @@ local hooks = addon_table.use("translation_hooks").bind("main")
 local utils = addon_table.use("utils")
 local fojji = addon_table.use("fojji")
 local spoken = addon_table.use("spoken")
+local questie = addon_table.use("questie")
 
 local function prepare_spoken()
     spoken.prepare_interface()
@@ -1301,6 +1302,7 @@ event_frame:SetScript("OnEvent", function (self, event, ...)
 
         utils.prepare()
         options.prepare()
+        if questie.prepare then questie.prepare() end
         prepare_spoken()
         prepare_fojji()
         dev_log.prepare()

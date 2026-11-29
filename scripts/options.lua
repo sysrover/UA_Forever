@@ -7,6 +7,7 @@ local default_account = {
     enabled = true,
     translate_fojji = true,
     translate_spoken = true,
+    translate_questie = true,
     dev_mode = false,
     dev_mode_notify_activity = false,
     auto_scan_content = false,

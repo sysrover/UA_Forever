@@ -513,21 +513,27 @@ local function register_addon_settings()
     local fojji_controls = type(fojji.add_settings) == "function"
         and fojji.add_settings(page, custom)
     local spoken = addon_table.use("spoken")
-    local spoken_text = addon_table.spoken_locale_uk
-    local spoken_check = CreateFrame("CheckButton", nil, page, "UICheckButtonTemplate")
-    spoken_check.text:SetFontObject("GameFontHighlight")
-    runtime.set_fallback_text(spoken_check.text, spoken_text.checkbox)
-    runtime.ensure_font(spoken_check.text)
-    spoken_check:SetScript("OnClick", function (self)
-        options.account.translate_spoken = self:GetChecked() == true
-    end)
-    spoken_check:SetScript("OnEnter", function (self)
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText(spoken_text.checkbox_tip, 1, 1, 1, 1, true)
-        runtime.ensure_font(_G.GameTooltipTextLeft1)
-        GameTooltip:Show()
-    end)
-    spoken_check:SetScript("OnLeave", GameTooltip_Hide)
+    local questie = addon_table.use("questie")
+    local function add_integration_checkbox(option, text)
+        local check = CreateFrame("CheckButton", nil, page, "UICheckButtonTemplate")
+        check.text:SetFontObject("GameFontHighlight")
+        runtime.set_fallback_text(check.text, text.checkbox)
+        runtime.ensure_font(check.text)
+        check:SetScript("OnClick", function (self)
+            options.account[option] = self:GetChecked() == true
+        end)
+        check:SetScript("OnEnter", function (self)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetText(text.checkbox_tip, 1, 1, 1, 1, true)
+            runtime.ensure_font(_G.GameTooltipTextLeft1)
+            GameTooltip:Show()
+        end)
+        check:SetScript("OnLeave", GameTooltip_Hide)
+        return check
+    end
+
+    local spoken_check = add_integration_checkbox("translate_spoken", addon_table.spoken_locale_uk)
+    local questie_check = add_integration_checkbox("translate_questie", addon_table.questie_settings_uk)
 
     local function refresh_integration_controls()
         local fojji_available = fojji_controls and type(fojji.available) == "function"
@@ -538,8 +544,15 @@ local function register_addon_settings()
         spoken_check:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -12)
         spoken_check:SetShown(spoken_available)
         spoken_check:SetChecked(options.account.translate_spoken ~= false)
-        custom_controls:SetPoint("TOPLEFT",
-            spoken_available and spoken_check or anchor, "BOTTOMLEFT", 0, -12)
+        if spoken_available then anchor = spoken_check end
+
+        local questie_available = questie.available()
+        questie_check:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -12)
+        questie_check:SetShown(questie_available)
+        questie_check:SetChecked(options.account.translate_questie ~= false)
+        if questie_available then anchor = questie_check end
+
+        custom_controls:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -12)
     end
     page.OnRefresh = refresh_tooltip_mode_controls
     page:SetScript("OnShow", refresh_tooltip_mode_controls)
