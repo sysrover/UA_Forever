@@ -589,9 +589,7 @@ translate_trainer_requirements = function (region, context)
     local expected, translated = trainer_api_requirements(region, context)
     if expected ~= source then translated = nil end
     if not translated then
-        translated = surface_text.trainer_requirements(source, function (name)
-            return trainer_requirement_name(name, true)
-        end)
+        translated = surface_text.trainer_requirements(source, trainer_requirement_name)
     end
     if translated then
         return runtime.apply(region, {

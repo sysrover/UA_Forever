@@ -15,25 +15,79 @@ local hooks = addon_table.use("translation_hooks").bind("mail_ui")
 
 local original_mail_widths = setmetatable({}, { __mode = "k" })
 local letter_body_display
+local letter_sender_label
+local hidden_letter_sender
 
 local function letter_body_matches(_, expected)
     return letter_body_display == expected
 end
 
-local function translate_letter_body(region, source)
+local function get_letter(region, source)
     local previous = runtime.get(region)
     if previous and previous.owner == "mail-letter" and source == previous.translated then
         source = previous.source
     end
-    local translated = source and letter_bodies[source]
+    return source and letter_bodies[source], source
+end
+
+local function translate_letter_body(region, source)
+    local letter, original = get_letter(region, source)
+    local translated = type(letter) == "table" and letter.text or letter
     if not translated then return end
     runtime.apply(region, {
         owner = "mail-letter", slot = "mail.body", section = "mail",
-        source = source, translated = translated,
+        source = original, translated = translated,
         option = "translate_string", priority = runtime.PRIORITY.DOMAIN,
         surface = registry.get("mail"), visible_matches = letter_body_matches,
         reapply_cached = true, defer_if_protected = false,
     })
+end
+
+local function restore_letter_sender()
+    if not hidden_letter_sender then return end
+    hidden_letter_sender:Show()
+    letter_sender_label:Hide()
+    runtime.invalidate(letter_sender_label)
+    hidden_letter_sender = nil
+end
+
+local function update_letter_sender(letter)
+    local npc = type(letter) == "table" and addon_table.npc
+        and addon_table.npc[letter.sender_id]
+    local owner = _G.OpenMailSender
+    local sender = owner and owner.Name
+    if not npc or not sender or not runtime.can_write_text(sender) then
+        restore_letter_sender()
+        return
+    end
+    local ok, source = pcall(sender.GetText, sender)
+    source = ok and runtime.safe_string_or_nil(source)
+    if not source or source ~= npc.en then
+        restore_letter_sender()
+        return
+    end
+    if not letter_sender_label then
+        letter_sender_label = owner:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+        letter_sender_label:SetPoint("LEFT")
+        letter_sender_label:SetPoint("RIGHT")
+        letter_sender_label:SetJustifyH("LEFT")
+        letter_sender_label:Hide()
+    end
+    -- Native reply reads the original FontString, including in gamepad mode.
+    if not runtime.apply(letter_sender_label, {
+        owner = "mail-letter-sender", slot = "mail.sender", section = "mail",
+        source = source, translated = npc[1],
+        option = "translate_string", priority = runtime.PRIORITY.DOMAIN,
+        surface = registry.get("mail"), defer_if_protected = false,
+    }) then
+        restore_letter_sender()
+        return
+    end
+    if hidden_letter_sender ~= sender then
+        sender:Hide()
+        letter_sender_label:Show()
+        hidden_letter_sender = sender
+    end
 end
 
 local function observe_letter_body(region, source)
@@ -225,12 +279,15 @@ end
 
 local function update_open_mail_controls()
     local frame, body = _G.OpenMailFrame, _G.OpenMailBodyText
+    local letter
     if letter_bodies and body and letter_body_display and frame then
         local ok, visible = pcall(frame.IsVisible, frame)
         if ok and not runtime.is_secret_value(visible) and visible == true then
+            letter = get_letter(body, letter_body_display)
             translate_letter_body(body, letter_body_display)
         end
     end
+    update_letter_sender(letter)
     for _, name in ipairs(open_mail_labels) do
         translate_mail_region(_G[name])
     end
@@ -394,6 +451,8 @@ mail_ui.prepare = function ()
     hooks.region(_G.OpenMailFrame, "Update", update_open_mail_controls)
     hooks.region_script(_G.OpenMailFrame, "OnShow", update_open_mail_controls,
         "open-mail-controls")
+    hooks.region_script(_G.OpenMailFrame, "OnHide", restore_letter_sender,
+        "open-mail-sender")
     hooks.region_script(_G.InboxFrame, "OnShow", update_inbox_controls,
         "inbox-controls")
     hooks.region_script(_G.SendMailFrame, "OnShow", update_inbox_controls,

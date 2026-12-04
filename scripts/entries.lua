@@ -555,7 +555,8 @@ local function make_quest_text(quest, field, source_text)
     if type(source_text) ~= "string" or type(template) ~= "string" then return nil end
     source_text = source_text:gsub("%s+", " ")
     template = template:gsub("%s+", " ")
-    local parts, tokens, cursor = { "^" }, {}, 1
+    -- The native description can include blank lines around the template.
+    local parts, tokens, cursor = { "^%s*" }, {}, 1
     for first, token, last in template:gmatch("()(%$%d+oa)()") do
         parts[#parts + 1] = template:sub(cursor, first - 1):gsub("(%W)", "%%%1")
         parts[#parts + 1] = "(%d[%d,]*)"
@@ -564,7 +565,7 @@ local function make_quest_text(quest, field, source_text)
     end
     if #tokens == 0 then return nil end
     parts[#parts + 1] = template:sub(cursor):gsub("(%W)", "%%%1")
-    parts[#parts + 1] = "$"
+    parts[#parts + 1] = "%s*$"
     local captures = { source_text:match(table.concat(parts)) }
     if #captures ~= #tokens then return nil end
     local amounts = {}

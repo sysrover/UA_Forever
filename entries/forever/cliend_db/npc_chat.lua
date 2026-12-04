@@ -2,6 +2,54 @@
 local _, addonTable = ...
 
 local chat_rows = {
+    ["\"Sea Wolf\" MacKinley:tsogmscdft"] = {
+        ["english"] = { [1] = "%s tries opening Maury's Clubbed Foot..." },
+        ["identities"] = { [1] = { ["kind"] = "code", ["value"] = "tsogmscdft" } },
+        ["npcs"] = { [1] = "\"Sea Wolf\" MacKinley" },
+        ["text"] = "%s намагається відкрити дерев'яну ногу Морі...",
+    },
+    ["Bitter Spirit:ylurteptfl"] = {
+        ["english"] = { [1] = "You'll uncover the past, fool!" },
+        ["identities"] = { [1] = { ["kind"] = "code", ["value"] = "ylurteptfl" } },
+        ["npcs"] = { [1] = "Bitter Spirit" },
+        ["text"] = "Ти дізнаєшся правду про минуле, дурню!",
+    },
+    ["Captain Nials:ss"] = {
+        ["english"] = { [1] = "%s sighs..." },
+        ["identities"] = { [1] = { ["kind"] = "code", ["value"] = "ss" } },
+        ["npcs"] = { [1] = "Captain Nials" },
+        ["text"] = "%s зітхає...",
+    },
+    ["Dalaran Citizen:weoenedtofgetsfrsewtsehwmhlrtewswdhd"] = {
+        ["english"] = { [1] = "We owe <name> a debt of gratitude, that's for sure. I wasn't sure how much longer the wards would hold!" },
+        ["identities"] = { [1] = { ["kind"] = "code", ["value"] = "weoenedtofgetsfrsewtsehwmhlrtewswdhd" } },
+        ["npcs"] = { [1] = "Dalaran Citizen" },
+        ["text"] = "Ми й справді маємо за що подякувати {ім'я:д}. Хтозна, скільки ще протрималися б захисні чари!",
+    },
+    ["Dudd Fizzlescroll:hhwyisitgg"] = {
+        ["english"] = { [1] = "Huh? Why is it glowing?" },
+        ["identities"] = { [1] = { ["kind"] = "code", ["value"] = "hhwyisitgg" } },
+        ["npcs"] = { [1] = "Dudd Fizzlescroll" },
+        ["text"] = "Га? Чому воно світиться?",
+    },
+    ["Dudd Fizzlescroll:nwjtndtoietecsoftssloomywk"] = {
+        ["english"] = { [1] = "Now...I just need to inscribe the contents of this scroll onto my work..." },
+        ["identities"] = { [1] = { ["kind"] = "code", ["value"] = "nwjtndtoietecsoftssloomywk" } },
+        ["npcs"] = { [1] = "Dudd Fizzlescroll" },
+        ["text"] = "Тепер... лишилося перенести текст із цього сувою на свій виріб...",
+    },
+    ["Dudd Fizzlescroll:wlatlttewsslittste"] = {
+        ["english"] = { [1] = "Well, at least the wall's still intact this time." },
+        ["identities"] = { [1] = { ["kind"] = "code", ["value"] = "wlatlttewsslittste" } },
+        ["npcs"] = { [1] = "Dudd Fizzlescroll" },
+        ["text"] = "Ну, принаймні цього разу стіна вціліла.",
+    },
+    ["Tormus Deepforge:asimfd"] = {
+        ["english"] = { [1] = "Ardus!  I'm finished!" },
+        ["identities"] = { [1] = { ["kind"] = "code", ["value"] = "asimfd" } },
+        ["npcs"] = { [1] = "Tormus Deepforge" },
+        ["text"] = "Ардусе! Я закінчив!",
+    },
     ["Ados:gzntddwgwg"] = {
         ["english"] = { [1] = "Goaz not detected. Warning. Warning." },
         ["identities"] = { [1] = { ["kind"] = "code", ["value"] = "gzntddwgwg" } },

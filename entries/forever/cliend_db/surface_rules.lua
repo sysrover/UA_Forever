@@ -19,11 +19,24 @@ local friend_menu_overrides = {
     ["Interact"] = "Взаємодія",
 }
 
+local trainer_color_code = "|c%x%x%x%x%x%x%x%x"
+local trainer_color_wrapper = "^(" .. trainer_color_code .. ")(.-)(|r)$"
+
 local function ranked_trainer_requirement(value, translate_name)
-    local name, rank = value:match("^(.+) %(Rank (%d+)%)$")
-    if name then
-        return translate_name(name) .. " (Ранг " .. rank .. ")"
-    end
+    local text = value:gsub("\194\160", " "):gsub("\226\128\175", " ")
+    text = text:match("^%s*(.-)%s*$")
+    local color, inner, reset = text:match(trainer_color_wrapper)
+    local name, suffix = (inner or text):match("^%s*(.-)%s+(%([^()]+%))%s*$")
+    if not name or name == "" then return nil end
+
+    local plain_suffix = suffix:gsub(trainer_color_code, ""):gsub("|r", "")
+    if not plain_suffix:match("^%(%s*Rank%s+%d+%s*%)$") then return nil end
+
+    local name_color, plain_name, name_reset = name:match(trainer_color_wrapper)
+    local translated_name = translate_name(plain_name or name)
+    local translated_suffix = suffix:gsub("Rank", "Ранг", 1)
+    return (color or "") .. (name_color or "") .. translated_name .. (name_reset or "")
+        .. " " .. translated_suffix .. (reset or "")
 end
 
 addonTable.forever_surface_ui = {
@@ -129,6 +142,11 @@ addonTable.forever_surface_ui = {
                 "На переклад записів верховного вождя пішло чимало часу. Мене неабияк стривожив їхній зміст. В останні дні верховний вождь Зимокрай страждав від тяжкої параної й був залежний від речовини, яку називав «огневицею». Він вважав ворогами всіх живих істот. Утім, прочитай і зроби власні висновки. Переклад його слів додаю до листа. Якщо знадобиться допомога, заходь іще.",
             ["We've supplied you with a whole new set of high-level gear, but attached you'll find all the old items and equipment you once carried.\r\n\r\n - The WoW Dev Team"] =
                 "Ми підготували для тебе повний комплект спорядження високого рівня. У вкладенні знайдеш усі свої попередні речі та спорядження.\r\n\r\n — Команда розробників WoW",
+            -- MailTemplate 107.
+            ["Greetings my friend - though my arm is weary from the battle we continue to wage in the ruins of Lordaeron, it is always strong enough to pen this missive to a hero such as you.  It pleases me to know the aid you lent us days ago continues to yield benefits, ones we try to enact upon on a daily basis.\r\n\r\nShould you find yourself in the Western Plaguelands soon, please stop by the camp.  Your seasoned hand would be most welcomed in a cauldron run!\r\n\r\nFor Stormwind!\r\nCommander Ashlam Valorfist"] = {
+                sender_id = 10838,
+                text = "Вітаю, друже! Хоч моя рука й стомилася від битви, яку ми досі ведемо в руїнах Лордерона, у ній іще стане сили написати цього листа такому героєві, як ти. Мені приємно знати, що твоя недавня допомога й досі дає плоди, якими ми намагаємося скористатися щодня.\r\n\r\nЯкщо незабаром опинишся в Західних Зачумлених землях, зазирни до нашого табору. Твій досвід дуже знадобиться нам у вилазці до котлів Скари!\r\n\r\nЗа Штормовій!\r\nКомандир Ашлам Мужньобій",
+            },
         },
     },
     forever_vo = {
@@ -289,8 +307,7 @@ addonTable.forever_surface_ui = {
             local parts = {}
             for part in body:gmatch("[^,]+") do
                 part = part:match("^%s*(.-)%s*$")
-                local color, inner, reset = part:match(
-                    "^(|c%x%x%x%x%x%x%x%x)(.-)(|r)$")
+                local color, inner, reset = part:match(trainer_color_wrapper)
                 local value = inner or part
                 if value:match("^Level ") then
                     value = value:gsub("^Level ", "Рівень ")
@@ -304,7 +321,7 @@ addonTable.forever_surface_ui = {
                             name, suffix = value:match(
                                 "^(.-)( %(|c%x%x%x%x%x%x%x%x%d+|r%))$")
                         end
-                        value = translate_name(name or value) .. (suffix or "")
+                        value = translate_name(name or value, true) .. (suffix or "")
                     end
                 end
                 parts[#parts + 1] = (color or "") .. value .. (reset or "")

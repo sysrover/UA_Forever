@@ -1,16 +1,16 @@
 {
-  "sourceBuild": "1.60.1.71091",
-  "factionSourceBuild": "1.60.1.71091",
+  "sourceBuild": "1.60.1.71139",
+  "factionSourceBuild": "1.60.1.71139",
   "factions": 253,
   "factionNamesUk": 253,
   "factionDescriptionsUk": 59,
-  "itemSourceBuild": "1.60.1.71091",
-  "skillLineSourceBuild": "1.60.1.71091",
-  "traitSourceBuild": "1.60.1.71091",
-  "spellIDs": 33428,
-  "names": 33170,
-  "descriptions": 17907,
-  "auraDescriptions": 7932,
+  "itemSourceBuild": "1.60.1.71139",
+  "skillLineSourceBuild": "1.60.1.71139",
+  "traitSourceBuild": "1.60.1.71139",
+  "spellIDs": 33445,
+  "names": 33187,
+  "descriptions": 17913,
+  "auraDescriptions": 7938,
   "skillLines": 154,
   "spellsWithSkillLines": 7381,
   "itemIDs": 27220,
@@ -25,13 +25,13 @@
   "itemNamesNeedTranslation": 0,
   "itemDescriptionsUk": 4963,
   "itemDescriptionsNeedTranslation": 0,
-  "spellNamesUkV4": 33162,
-  "spellNamesNeedTranslation": 8,
+  "spellNamesUkV4": 33173,
+  "spellNamesNeedTranslation": 14,
   "itemNamesUkComplete": true,
-  "spellDescriptionsUk": 17870,
-  "spellDescriptionsNeedTranslation": 38,
+  "spellDescriptionsUk": 17875,
+  "spellDescriptionsNeedTranslation": 39,
   "spellNamesUkV4Complete": false,
-  "auraDescriptionsUk": 7894,
+  "auraDescriptionsUk": 7900,
   "auraDescriptionsNeedTranslation": 38,
   "auraDescriptionsUkComplete": false,
   "previousTranslationImport": {
@@ -3370,5 +3370,154 @@
     "preservedHistoricalRows": true,
     "inGameVerified": false,
     "testsRun": false
+  },
+  "cacheTranslation71139": {
+    "sourceBuild": "1.60.1.71139",
+    "sourceDirectory": "C:\\Users\\sysro\\Downloads\\cache",
+    "snapshots": [
+      {
+        "directory": "12",
+        "sha256": {
+          "ADB/enUS/DBCache.bin": "12903e250f0cd18f9e79c80797efb58c5a90efb9a13398992c77b173adbc6751",
+          "WDB/enUS/questcache.wdb": "31cee141dc7b9057435d06b40b5c3235724ec32f5ab0cf05a7f20f7fad810572",
+          "WDB/enUS/creaturecache.wdb": "f3ad1b534333cdb05d8d57699ca48a42b50f337f5a16cab100976535cf568372",
+          "WDB/enUS/gameobjectcache.wdb": "557fad28604260df85a03b0b4f3ec31e999baf51725e89b31863208b3f219da3"
+        }
+      },
+      {
+        "directory": "13",
+        "sha256": {
+          "ADB/enUS/DBCache.bin": "56143395c4999f8efdae21e84d8ed6bcb07591c10c4aee88d7c3f60408eb569b",
+          "WDB/enUS/questcache.wdb": "6f33623096630a7db1cbf45633d26f3b48d3803401c50dba9a05fe52c48e084a",
+          "WDB/enUS/creaturecache.wdb": "97202a738bb98bee138324784acc31dcb9e0a48588376de5f1edb7b5d90d78f0",
+          "WDB/enUS/gameobjectcache.wdb": "d8941922bdfc4c953afd4e3ed17a140ec4759ba21ab4a0406db4d0f4c51020fe"
+        }
+      },
+      {
+        "directory": "14",
+        "sha256": {
+          "ADB/enUS/DBCache.bin": "1b99454f96c6591035e0b64ac6e622e3f79ae4814323d681f2b9bdab1f84ec5d",
+          "WDB/enUS/questcache.wdb": "fa717baf34f4ef339a2972ce959e274939e45156194aaef11081ca2ad7d82967",
+          "WDB/enUS/creaturecache.wdb": "f850ffaf3e53dac288506e35bcad2317f0083decbf8312c26d297b74c1ad6390",
+          "WDB/enUS/gameobjectcache.wdb": "4de824a3337fa237e43131a93b834240e5be278bae65841c3639e8fd753d1c3a"
+        }
+      }
+    ],
+    "questRecordsAlreadyCovered": 477,
+    "npcNamesAdded": 9,
+    "npcEnglishNamesAdded": 7,
+    "objectIDsAdded": 220,
+    "objectEnglishNamesAdded": 1,
+    "objectTextNamesAdded": 1,
+    "gossipBroadcastTextIDs": [
+      4486,
+      7710,
+      8296,
+      8969,
+      215990,
+      324570,
+      324740,
+      324742
+    ],
+    "itemLimitCategoryIDs": [
+      722
+    ],
+    "spellNameIDs": [
+      16814,
+      16821,
+      1333971,
+      1333976,
+      1334174,
+      1334175,
+      1334284,
+      1334285,
+      1334295,
+      1334297,
+      1334458,
+      1334459
+    ],
+    "spellDescriptionIDs": [
+      16814,
+      16821,
+      16850,
+      24858,
+      408248,
+      408258,
+      1334174,
+      1334175,
+      1334284,
+      1334295,
+      1334297
+    ],
+    "auraDescriptionIDs": [
+      24858,
+      29166,
+      1326168,
+      1334174,
+      1334175,
+      1334295,
+      1334297
+    ],
+    "technicalSpellNameIDs": [
+      1285370,
+      1334176,
+      1334177
+    ],
+    "preservedHistoricalRows": true,
+    "inGameVerified": false
+  },
+  "build71139CacheUpdate": {
+    "decodedSpellIDs": 33298,
+    "sourceBuild": "1.60.1.71139",
+    "previousBuild": "1.60.1.71091",
+    "inventory": "build/forever-client-inventory/71139/hotfix-e60a3ccfefc5",
+    "baseInventory": "build/forever-client-inventory/71139",
+    "cacheSHA256": "e60a3ccfefc543e8dd9db4b7221871aee80177db92224b0bf0b1c3c6aae21547",
+    "cacheProvenance": "build/forever-client-inventory/71139/hotfix-e60a3ccfefc5/cache-snapshot/provenance.json",
+    "comparison": "build/forever-client-inventory/71139/hotfix-e60a3ccfefc5/content-diff.json",
+    "spellReagentSpellIDs": [
+      1266893,
+      1266906,
+      1270633,
+      1270635
+    ],
+    "traitEntryIDs": [
+      129593,
+      129596
+    ],
+    "updatedGlobalStringTags": [
+      "WOW_ERROR_331_HTML"
+    ],
+    "itemLimitCategoryIDs": [
+      722
+    ],
+    "technicalSpellNameIDs": [
+      1285370,
+      1331365,
+      1334176,
+      1334177,
+      1334663
+    ],
+    "spellNameIDsAwaitingContext": [
+      1334687
+    ],
+    "npcEnglishNamesAdded": [
+      2607,
+      3908,
+      7368,
+      7423
+    ],
+    "npcTranslationsAdded": [
+      260125,
+      265797
+    ],
+    "npcNameIDsAwaitingContext": [
+      271642,
+      271648
+    ],
+    "technicalNpcNameIDs": [
+      268710
+    ],
+    "inGameVerified": false
   }
 }

@@ -1,10 +1,10 @@
 -- Consolidated Ukrainian item names for the exact client build.
 -- Sources: validated ClassicUA names plus completed UA_Forever worklists.
--- Client build: 1.60.1.71091; English source changes reviewed against build 1.60.1.71037; historical IDs retained.
+-- Client build: 1.60.1.71139; English source changes reviewed against build 1.60.1.71037; historical IDs retained.
 local _, addon_table = ...
 
 local database = {
-    sourceBuild = "1.60.1.71091",
+    sourceBuild = "1.60.1.71139",
     count = 25530,
     rows = {
         [18757] = "Диявольська мантія",

@@ -173,6 +173,7 @@ local tooltip = {
         ["Seal of Battle"] = "Печатка битви",
         ["Talisman of Battle"] = "Талісман битви",
         ["Arena Master"] = "Майстер арени",
+        ["Band of Don"] = "Перстень Дона",
         ["Gift of the Wild Gods"] = "Дар диких богів",
     },
     translated_cast_markers = {
@@ -269,6 +270,7 @@ local tooltip = {
         ["Idols"] = "Ідоли",
         ["Totems"] = "Тотеми",
         ["Already Known"] = "Уже відомо",
+        ["Requires Friendly with this faction."] = "Потрібна дружня репутація з цією фракцією.",
         ["Sell Price:"] = "Ціна продажу:",
         ["Press F6 to submit an issue for this Item"] =
             "F6: повідомити про помилку",
