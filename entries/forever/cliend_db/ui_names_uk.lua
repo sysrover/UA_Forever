@@ -3917,6 +3917,7 @@ local ui = {
     ["Are you sure you would like to learn the %s specialization? You will be able to choose additional specializations upon advancing further in the %s profession."] = "Ви впевнені, що хочете вивчити %s спеціалізація? Ви зможете обрати додаткові спеціалізації в міру подальшого просування в %s професія.",
     ["Are you sure you would like to learn the %s sub-specialization? Doing so will save all pending changes."] = "Ви впевнені, що хочете вивчити %s підспеціалізація? У цьому випадку всі незавершені зміни будуть збережені.",
     ["Are you sure you would like to leave the meeting stone queue?"] = "Ви впевнені, що хочете вийти з черги на «Камені зустрічі»?",
+    ["Are you sure you would like to purchase your second talent specialization?"] = "Ви впевнені, що хочете придбати другу спеціалізацію талантів?",
     ["Are you sure?"] = "Ви впевнені?",
     ["Are you sure? You can only undelete one character every %s."] = "Ви впевнені? Ви можете відновити лише одного персонажа кожні %s.",
     ["Are you sure? You can't change your selection after this step."] = "Ви впевнені? Після цього кроку змінити вибір вже не можна.",
