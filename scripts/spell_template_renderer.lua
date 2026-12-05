@@ -60,6 +60,7 @@ local function match_dynamic_token(text)
         or text:match("^%$%d+[/%*%+%-]%d+%.?%d*;[A-Za-z]~?%d+")
         or text:match("^%$[/%*%+%-]%d+%.?%d*;%d*[A-Za-z]~?%d+%.%d+")
         or text:match("^%$[/%*%+%-]%d+%.?%d*;%d*[A-Za-z]~?%d+")
+        or text:match("^%$j1g")
         or text:match("^%$%d*[A-Za-z]~?%d+%.%d+")
         or text:match("^%$%d*[A-Za-z]~?%d+")
         or text:match("^%$<[%a_][%w_]*>")
@@ -300,7 +301,10 @@ local function compile_match_program(nodes)
         for index = #sequence, 1, -1 do
             local node = sequence[index]
             if node.kind == "text" then
-                pc = emit({ kind = "literal", value = node.value, next = pc })
+                local value = node.value
+                -- The client can trim the space at the end of a displayed branch.
+                if instructions[pc].kind == "accept" then value = value:gsub("%s+$", "") end
+                pc = emit({ kind = "literal", value = value, next = pc })
             elseif node.kind == "spell_name" then
                 local value = client_db.get_english_name(node.spell_id)
                 if not value then return nil end

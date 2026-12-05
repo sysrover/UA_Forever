@@ -1,5 +1,7 @@
 local _, addon_table = ...
 local transmog = addon_table.use("transmog_ui")
+local item_db = addon_table.use("item_client_db")
+local utils = addon_table.use("utils")
 local ui = addon_table.use("panel_ui_adapter").bind("transmog-ui")
 local runtime = addon_table.use("translation_runtime")
 local resolver = addon_table.use("translation_resolver")
@@ -285,6 +287,66 @@ end
 local collection_set = { item_lines = true, progress = wording.set_progress }
 local custom_set = { item_lines = true, preserve_title = true }
 local purchase_outfit = { label = wording.purchase_limit }
+
+transmog.appearance_names = function (sources, primary_id, selected_index, artifact)
+    if runtime.is_secret_value(sources) or type(sources) ~= "table"
+        or runtime.is_secret_value(primary_id) or runtime.is_secret_value(selected_index)
+        or runtime.is_secret_value(artifact) then return end
+    local wardrobe = _G.CollectionWardrobeUtil
+    if not wardrobe or #sources == 0 then return end
+    local ok, header_index = pcall(function ()
+        if selected_index then
+            return wardrobe.GetValidIndexForNumSources(selected_index, #sources)
+        end
+        return wardrobe.GetDefaultSourceIndex(sources, primary_id)
+    end)
+    if not ok or runtime.is_secret_value(header_index) then return end
+
+    local names = {}
+    local header, header_translation
+    for index, info in ipairs(sources) do
+        if not runtime.is_secret_value(info) and type(info) == "table" then
+            local name = runtime.safe_string_or_nil(info.name)
+            local item_id = info.itemID
+            local translated = not runtime.is_secret_value(item_id) and type(item_id) == "number"
+                and item_db.get_name(item_id)
+            if artifact then
+                local source_id = info.sourceID
+                if not runtime.is_secret_value(source_id) and type(source_id) == "number" then
+                    local api = _G.C_TransmogCollection
+                    local read, label = pcall(api and api.GetArtifactAppearanceStrings, source_id)
+                    label = read and runtime.safe_string_or_nil(label)
+                    if label and label ~= name then name, translated = label, nil end
+                end
+            end
+            translated = translated or (name and item_db.get_name_by_english(name))
+            if name and translated then
+                translated = utils.cap(translated)
+                if names[name] == nil then names[name] = translated
+                elseif names[name] ~= translated then names[name] = false end
+                if index == header_index then header, header_translation = name, translated end
+            end
+        end
+    end
+    return { names = names, header = header, translated = header_translation }
+end
+
+transmog.appearance_line = function (appearance, source, index)
+    if index == 1 then
+        return source == appearance.header and appearance.translated or appearance.names[source]
+    end
+    -- Alternate sources keep their native cycle arrow and tracking mark.
+    local arrow = runtime.safe_string_or_nil(_G.WARDROBE_TOOLTIP_CYCLE_ARROW_ICON)
+    local spacer = runtime.safe_string_or_nil(_G.WARDROBE_TOOLTIP_CYCLE_SPACER_ICON)
+    local prefix = arrow and arrow ~= "" and source:sub(1, #arrow) == arrow and arrow
+        or spacer and spacer ~= "" and source:sub(1, #spacer) == spacer and spacer
+    if not prefix then return nil end
+    local label = source:sub(#prefix + 1)
+    local name, suffix = label:match("^(.-)(|Acheckmark%-minimal:[^|]*|a)$")
+    local translated = appearance.names[name or label]
+    if translated then return prefix .. translated .. (suffix or "") end
+end
+
 transmog.tooltip_context = function (tooltip)
     local frame = _G.TransmogFrame
     if tooltip ~= _G.GameTooltip or not ui.visible(frame) then return end

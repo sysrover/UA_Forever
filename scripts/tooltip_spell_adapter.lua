@@ -159,7 +159,13 @@ local function translate_right_service(contract, tooltip, line_data,
     if not source then return false end
     local region = contract.line_region(tooltip, "Right", line_index)
     if not region then return false end
-    local translated, source_kind = contract.translate_static(source, region)
+    if source:find("|4", 1, true) then
+        local visible = contract.tooltip_line(tooltip, "Right", line_index, true)
+        source = contract.safe_string(visible) or source
+    end
+    local translated = catalog.format.spell_cooldown(source)
+    local source_kind
+    if not translated then translated, source_kind = contract.translate_static(source, region) end
     if not translated then return false end
     return contract.set_translation(
         tooltip, region, source, translated,
@@ -185,37 +191,26 @@ local function owner_spellbook_item_info(tooltip)
     end
 end
 
-adapter.get_macro_spell_data = function (tooltip, data)
+local function processing_argument(tooltip, data, getter)
     local contract = deps()
     if contract.is_secret(data) or type(data) ~= "table" then return end
-    local native_id, native_lines = data.spellID, data.lines
-    if contract.is_secret(native_id) or contract.is_secret(native_lines)
-        or type(native_lines) ~= "table" then return end
-
-    local ok, action = pcall(function ()
+    local ok, argument = pcall(function ()
         local info = tooltip:GetProcessingTooltipInfo()
         if contract.is_secret(info) or type(info) ~= "table"
-            or contract.safe_string(info.getterName) ~= "GetAction" then return end
+            or contract.safe_string(info.getterName) ~= getter then return end
         local current_data, args = info.tooltipData, info.getterArgs
         if contract.is_secret(current_data) or current_data ~= data
             or contract.is_secret(args) or type(args) ~= "table" then return end
         return contract.safe_number(args[1])
     end)
-    if not ok or not action or action <= 0 then return end
+    if ok and argument and argument > 0 then return argument end
+end
 
-    local id = contract.safe_number(native_id)
-    if not id or id <= 0 then
-        -- Macro TooltipData.id can refer to the macro. The action bar uses
-        -- the action ID as a spell ID only for the spell subtype.
-        local action_ok, selected_id = pcall(function ()
-            local kind, value, subtype = GetActionInfo(action)
-            if contract.safe_string(kind) ~= "macro"
-                or contract.safe_string(subtype) ~= "spell" then return end
-            return contract.safe_number(value)
-        end)
-        id = action_ok and selected_id or nil
-    end
-    if not id or id <= 0 then return end
+local function public_spell_rows(data)
+    local contract = deps()
+    if contract.is_secret(data) or type(data) ~= "table" then return end
+    local native_lines = data.lines
+    if contract.is_secret(native_lines) or type(native_lines) ~= "table" then return end
 
     local lines, title = {}, nil
     for _, row in ipairs(native_lines) do
@@ -224,26 +219,69 @@ adapter.get_macro_spell_data = function (tooltip, data)
             local kind = contract.safe_number(row.type)
             if index and kind then
                 local left = contract.safe_string(row.leftText)
-                local right = contract.safe_string(row.rightText)
+                local native_right = row.rightText
+                local right = contract.safe_string(native_right)
                 lines[#lines + 1] = {
                     type = kind, lineIndex = index, leftText = left, rightText = right,
+                    hasRightText = contract.is_secret(native_right) or right ~= nil and right ~= "",
                 }
-                if index == 1 and (kind == SPELL_NAME or kind == UNTYPED_LINE) then
+                if index == 1 then
                     title = contract.normalized_text(left)
                 end
             end
         end
     end
-    if not title or contract.normalized_text(client_db.get_english_name(id)) ~= title then return end
+    return lines, title
+end
+
+local function matches_spell_title(id, title)
+    return id and id > 0 and title
+        and deps().normalized_text(client_db.get_english_name(id)) == title
+end
+
+adapter.get_macro_spell_data = function (tooltip, data)
+    local action = processing_argument(tooltip, data, "GetAction")
+    if not action then return end
+    local lines, title = public_spell_rows(data)
+    if not title then return end
+    local contract = deps()
+    local id = contract.safe_number(data.spellID)
+    if not matches_spell_title(id, title) then
+        local ok, selected_id = pcall(function ()
+            local kind, action_id, subtype = GetActionInfo(action)
+            action_id = contract.safe_number(action_id)
+            subtype = contract.safe_string(subtype)
+            if contract.safe_string(kind) ~= "macro" or not action_id or action_id <= 0
+                or subtype == "item" then return end
+            if subtype == "spell"
+                and matches_spell_title(action_id, title) then return action_id end
+            -- The action ID may identify the macro. Resolve its displayed spell
+            -- through the same API used by the native action bar, without reading its body.
+            if type(_G.GetMacroSpell) == "function" then
+                local spell_id = contract.safe_number(_G.GetMacroSpell(action_id))
+                if matches_spell_title(spell_id, title) then return spell_id end
+            end
+        end)
+        id = ok and selected_id or nil
+    end
+    if not id then return end
 
     -- Keep only public fields for a Shift refresh of these same native rows.
     return { spellID = id, lines = lines, uaForeverMacroSpell = true }
 end
 
+adapter.get_mount_spell_data = function (tooltip, data)
+    local id = processing_argument(tooltip, data, "GetMountBySpellID")
+    if not id then return end
+    local lines, title = public_spell_rows(data)
+    if not matches_spell_title(id, title) then return end
+    return { spellID = id, lines = lines, uaForeverMountSpell = true }
+end
+
 adapter.resolve_structured_spell_id = function (tooltip, data)
     local contract = deps()
     if type(data) ~= "table" then return nil, false end
-    if data.uaForeverMacroSpell == true then
+    if data.uaForeverMacroSpell == true or data.uaForeverMountSpell == true then
         return contract.safe_number(data.spellID), false
     end
 
@@ -281,10 +319,11 @@ adapter.add_structured_spell = function (tooltip, data, confirmed_id)
     local spell_id = confirmed_id or adapter.resolve_structured_spell_id(tooltip, data)
     if not spell_id or type(data.lines) ~= "table" then return false end
 
-    local macro_spell = data.uaForeverMacroSpell == true
+    local rendered_spell = data.uaForeverMacroSpell == true or data.uaForeverMountSpell == true
+    if rendered_spell and tooltip.uaForeverShowOriginal then return false end
     local adjust_layout
-    -- Fit the macro once from the shared Show hook after all text writes.
-    if macro_spell then adjust_layout = false end
+    -- Fit these tooltips once from the shared Show hook after all text writes.
+    if rendered_spell then adjust_layout = false end
     local capture = options.capture_enabled and options.capture_enabled()
     local names_enabled = not options.section_enabled or options.section_enabled("spell_names")
     local details_enabled = not options.section_enabled or options.section_enabled("spell_details")
@@ -311,8 +350,7 @@ adapter.add_structured_spell = function (tooltip, data, confirmed_id)
                         line_index, "spell.service-right:", adjust_layout) or applied
                 end
                 local region = contract.line_region(tooltip, "Left", line_index)
-                if line_type == SPELL_NAME or (macro_spell
-                    and line_type == UNTYPED_LINE and line_index == 1) then
+                if line_type == SPELL_NAME or (rendered_spell and line_index == 1) then
                     native_name = source or native_name
                     if region and source and translated_name
                         and options.can_translate("translate_spell") then
@@ -402,8 +440,8 @@ adapter.add_structured_spell = function (tooltip, data, confirmed_id)
                 else
                     local translated, slot
                     if details_enabled and source and line_type == UNTYPED_LINE then
-                        if macro_spell and region and english_raw and ukrainian_raw
-                            and not line_data.rightText and not tooltip.uaForeverShowOriginal
+                        if rendered_spell and region and english_raw and ukrainian_raw
+                            and not line_data.hasRightText
                             and options.can_translate("translate_spell") then
                             local visible = contract.tooltip_line(tooltip, "Left", line_index, true)
                             local native = contract.safe_string(visible) or source

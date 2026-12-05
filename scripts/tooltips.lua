@@ -56,6 +56,7 @@ local character_stat_line_heights = setmetatable({}, { __mode = "k" })
 local active_tooltips = tooltip_session.active
 local tooltip_events = setmetatable({}, { __mode = "k" })
 local native_tooltip_data = setmetatable({}, { __mode = "k" })
+local appearance_tooltip_data = setmetatable({}, { __mode = "k" })
 local DEFAULT_UPDATE_BUDGET = 12
 local instruction_layouts = setmetatable({}, { __mode = "k" })
 local owned_ui_state = setmetatable({}, { __mode = "k" })
@@ -106,6 +107,7 @@ local function begin_tooltip(tooltip, key, force)
     micro_translation_cache[tooltip] = nil
     tooltip_font_strings[tooltip] = nil
     native_tooltip_data[tooltip] = nil
+    appearance_tooltip_data[tooltip] = nil
     return true
 end
 
@@ -525,6 +527,9 @@ local function rewrite_generic_lines(tooltip, line_count, first_index,
     end
     local social_tooltip = is_social_player_tooltip(tooltip)
     local transmog = runtime_flags and runtime_flags.transmog
+    local appearance = runtime_flags and runtime_flags.appearance
+    local translate_appearance_name = appearance and options.can_translate("translate_item")
+        and options.translate_name("item") and addon_table.use("transmog_ui").appearance_line
     runtime.metric("line_passes", tooltip, tooltip.uaForeverGeneration)
 
     for index = first_index or 1, line_count do
@@ -555,7 +560,7 @@ local function rewrite_generic_lines(tooltip, line_count, first_index,
                 (left and not left_stable and 1 or 0)
                     + (right and not right_stable and 1 or 0))
             local translated_left, _, left_kind, _, _, _, left_provenance
-            local left_category
+            local left_category, left_slot
             local translated_right, _, right_kind, _, _, _, right_provenance
             local cached_left = micro_cache and micro_cache[index * 2 - 1]
             local cached_right = micro_cache and micro_cache[index * 2]
@@ -573,7 +578,13 @@ local function rewrite_generic_lines(tooltip, line_count, first_index,
             end
             if not left_stable and not left_cached then
                 local preserve_title = transmog and transmog.preserve_title and index == 1
-                if preserve_title and safe_string(left) and left == transmog.source then
+                if translate_appearance_name and safe_string(left) then
+                    translated_left = translate_appearance_name(appearance, left, index)
+                    if translated_left then
+                        left_kind, left_category = "domain", "item"
+                        left_slot = "appearance:" .. index .. ".name"
+                    end
+                elseif preserve_title and safe_string(left) and left == transmog.source then
                     translated_left, left_kind = transmog.translated, "context"
                 elseif transmog and transmog.label and safe_string(left) then
                     translated_left, left_kind = transmog.label(left), "pattern"
@@ -647,7 +658,7 @@ local function rewrite_generic_lines(tooltip, line_count, first_index,
             end
             if translated_left and translated_left ~= left then
                 if set_tooltip_translation(tooltip, left_region, left,
-                    translated_left, "generic.left:" .. index, left_category, "generic",
+                    translated_left, left_slot or "generic.left:" .. index, left_category, "generic",
                     left_kind, allow_fallback, adjust_layout, nil, nil,
                     left_provenance and left_provenance.source,
                     runtime_flags) then
@@ -1360,6 +1371,7 @@ local function reset_tooltip(self)
     layout.restore_tooltip_rows(self)
     quest_pin_cache[self] = nil
     native_tooltip_data[self] = nil
+    appearance_tooltip_data[self] = nil
     owned_ui_state[self] = nil
     micro_translation_cache[self] = nil
     tooltip_session.reset(self, function (region)
@@ -1664,6 +1676,41 @@ local function translate_trainer_tooltip(tooltip, data)
     return applied
 end
 
+local function current_appearance_tooltip(tooltip)
+    local appearance = appearance_tooltip_data[tooltip]
+    if not appearance or tooltip.uaForeverKind ~= "appearance"
+        or tooltip.uaForeverGeneration ~= appearance.generation then return end
+    local ok, owner = pcall(function () return tooltip:GetOwner() end)
+    if ok and not is_secret(owner) and owner == appearance.owner then return appearance end
+end
+
+local function translate_appearance_tooltip(tooltip, appearance)
+    return rewrite_generic_lines(tooltip, nil, 1, nil, false, nil, nil,
+        { appearance = appearance }) > 0
+end
+
+local function complete_appearance_tooltip(_, tooltip, sources, primary_id, selected_index,
+    _show_use_error, artifact)
+    if not tooltip or is_secret(tooltip) or tooltip ~= _G.GameTooltip
+        or not tooltip_work_enabled("appearance") then return end
+    local ok, owner = pcall(function () return tooltip:GetOwner() end)
+    if not ok or is_secret(owner) or not owner then return end
+    local transmog = addon_table.use("transmog_ui")
+    local appearance = transmog.appearance_names(sources, primary_id, selected_index, artifact)
+    if not appearance then return end
+    begin_tooltip(tooltip, "appearance:" .. tostring(owner))
+    tooltip.uaForeverKind = "appearance"
+    appearance.owner, appearance.generation = owner, tooltip.uaForeverGeneration
+    appearance_tooltip_data[tooltip] = appearance
+    -- The wardrobe event runs after its final Show, including source cycling.
+    tooltip.uaForeverUpdateBudget = nil
+    scheduler.cancel("tooltip:" .. tostring(tooltip))
+    scheduler.cancel("tooltip-late:" .. tostring(tooltip))
+    if not tooltip.uaForeverShowOriginal and translate_appearance_tooltip(tooltip, appearance) then
+        layout.fit_current_tooltip(tooltip)
+    end
+end
+
 local function translate_generic_tooltip_content(tooltip)
     if not tooltip then return end
     note_tooltip_event(tooltip, "finalize")
@@ -1671,6 +1718,11 @@ local function translate_generic_tooltip_content(tooltip)
     local calendar = addon_table.use("calendar_ui")
     if calendar.translate_tooltip and calendar.translate_tooltip(tooltip) then return true end
     if tooltip.uaForeverShowOriginal or tooltip.uaForeverKind == "questie" then return end
+    if tooltip.uaForeverKind == "appearance" then
+        local appearance = current_appearance_tooltip(tooltip)
+        if appearance then translate_appearance_tooltip(tooltip, appearance) end
+        return
+    end
     if tooltip.uaForeverKind == "profession-recipe" then
         if type(profession_recipe_adapter.refresh_tooltip) == "function" then
             profession_recipe_adapter.refresh_tooltip(tooltip)
@@ -2741,6 +2793,13 @@ end
 
 tooltips.prepare = function ()
     character_adapter.prepare()
+    hooks.once("wardrobe-appearance-tooltip", function ()
+        local registry = _G.EventRegistry
+        if not registry or type(registry.RegisterCallback) ~= "function" then return false end
+        registry:RegisterCallback("CollectionWardrobe.SetAppearanceTooltip",
+            profile_callback("event:CollectionWardrobe.SetAppearanceTooltip", complete_appearance_tooltip), tooltips)
+        return true
+    end)
     hooks.global("MovementSpeed_OnEnter", function (frame)
         tooltips.translate_character_stat(frame)
     end, "character")
@@ -2931,6 +2990,13 @@ tooltips.prepare = function ()
         add_tooltip_post_call(types.Macro, function (tooltip, data)
             if not tooltip_work_enabled("spell") then return end
             local spell_data = spell_adapter.get_macro_spell_data(tooltip, data)
+            if spell_data then safe_process(tooltip, spell_data, "spell", true) end
+        end)
+    end
+    if types.Mount then
+        add_tooltip_post_call(types.Mount, function (tooltip, data)
+            if not tooltip_work_enabled("spell") then return end
+            local spell_data = spell_adapter.get_mount_spell_data(tooltip, data)
             if spell_data then safe_process(tooltip, spell_data, "spell", true) end
         end)
     end

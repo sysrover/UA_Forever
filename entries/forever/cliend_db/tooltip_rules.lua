@@ -326,6 +326,11 @@ tooltip.format = {
         if not translated_unit then return nil end
         return "Залишилося " .. amount .. " " .. translated_unit
     end,
+    spell_cooldown = function (source)
+        local amount, unit = source:match("^(%d[%d.,]*) (%a+) cooldown$")
+        local translated_unit = unit and tooltip.dynamic_value_words[unit:lower()]
+        if translated_unit then return "Час відновлення: " .. amount .. " " .. translated_unit end
+    end,
     item_use = function (description, cooldown, unit)
         local result = "Використання: " .. description
         if cooldown then
