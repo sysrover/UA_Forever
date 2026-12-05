@@ -6540,6 +6540,7 @@ addonTable.object = {
     ["Large Iron Bound Chest"] = "велика окована залізом скриня",
     ["Large Leather Backpacks"] = "великі шкіряні рюкзаки",
     ["Large Mithril Bound Chest"] = "велика окована мітрилом скриня",
+    ["Large Nest"] = "Велике гніздо",
     ["Large Obsidian Chunk"] = "великий шматок обсидіану",
     ["Large Scarab Coffer"] = "велика скриня скарабеїв",
     ["Large Solid Chest"] = "велика міцна скриня",

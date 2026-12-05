@@ -2,6 +2,48 @@
 local _, addonTable = ...
 
 local chat_rows = {
+    ["Feeboz:noleuswemtntflortk"] = {
+        ["english"] = { [1] = "No!  Leave us!  We must not fail our task!" },
+        ["identities"] = { [1] = { ["kind"] = "code", ["value"] = "noleuswemtntflortk" } },
+        ["npcs"] = { [1] = "Feeboz" },
+        ["text"] = "Ні! Залиш нас у спокої! Ми не можемо провалити завдання!",
+    },
+    ["Gazban:ohnwyegeadadmetetosetetefeofteseofts"] = {
+        ["english"] = { [1] = "Oh now you've gone and angered me! Time to see the true force of the Stone of Tides!" },
+        ["identities"] = { [1] = { ["kind"] = "code", ["value"] = "ohnwyegeadadmetetosetetefeofteseofts" } },
+        ["npcs"] = { [1] = "Gazban" },
+        ["text"] = "О, тепер я не на жарт розлютився! Час тобі побачити справжню силу каменя припливів!",
+    },
+    ["Rigglefuzz:csupbhofsyhtbdwsfrne"] = {
+        ["english"] = { [1] = "%s cooks up a batch of spicy hot buzzard wings for <name>." },
+        ["identities"] = { [1] = { ["kind"] = "code", ["value"] = "csupbhofsyhtbdwsfrne" } },
+        ["npcs"] = { [1] = "Rigglefuzz" },
+        ["text"] = "%s смажить порцію пікантних крилець канюка для {ім'я:р}.",
+    },
+    ["Sleeby:deyuwlntfeml"] = {
+        ["english"] = { [1] = "Die!  You will not free Myzrael!" },
+        ["identities"] = { [1] = { ["kind"] = "code", ["value"] = "deyuwlntfeml" } },
+        ["npcs"] = { [1] = "Sleeby" },
+        ["text"] = "Здохни! Ти не звільниш Мізраель!",
+    },
+    ["Stormwind City Guard:mewy"] = {
+        ["english"] = { [1] = "Make way!" },
+        ["identities"] = { [1] = { ["kind"] = "code", ["value"] = "mewy" } },
+        ["npcs"] = { [1] = "Stormwind City Guard" },
+        ["text"] = "Дорогу!",
+    },
+    ["Yarlyn Amberstill:wydoyurnfmmefy"] = {
+        ["english"] = { [1] = "Why do you run from me Fluffy!" },
+        ["identities"] = { [1] = { ["kind"] = "code", ["value"] = "wydoyurnfmmefy" } },
+        ["npcs"] = { [1] = "Yarlyn Amberstill" },
+        ["text"] = "Флафі, чого ти від мене тікаєш?!",
+    },
+    ["Znort:tegtoewlshyu"] = {
+        ["english"] = { [1] = "The Great One will smash you!" },
+        ["identities"] = { [1] = { ["kind"] = "code", ["value"] = "tegtoewlshyu" } },
+        ["npcs"] = { [1] = "Znort" },
+        ["text"] = "Великий розчавить тебе!",
+    },
     ["\"Sea Wolf\" MacKinley:tsogmscdft"] = {
         ["english"] = { [1] = "%s tries opening Maury's Clubbed Foot..." },
         ["identities"] = { [1] = { ["kind"] = "code", ["value"] = "tsogmscdft" } },
@@ -503,6 +545,12 @@ local chat_rows = {
         ["npcs"] = { [1] = "Stormwind Crier" },
         ["text"] = "Слухайте! Несу вісті з-за наших кордонів!",
     },
+    ["Stormwind Crier:rrtsdyfrgthsofteaehesnrdbdclwfofbsdkhe"] = {
+        ["english"] = { [1] = "Remember this day, for great heroes of the Alliance have slain Rend Blackhand, cruel warchief of Blackrock's Dark Horde!" },
+        ["identities"] = { [1] = { ["kind"] = "code", ["value"] = "rrtsdyfrgthsofteaehesnrdbdclwfofbsdkhe" } },
+        ["npcs"] = { [1] = "Stormwind Crier" },
+        ["text"] = "Запам’ятайте цей день: великі герої Альянсу знищили Ренда Чорнорука, жорстокого воєвождя Темної Орди Чорноскельної гори!",
+    },
     ["General Marcus Jonathan:rdwrisnttobehdheslpsthud"] = {
         ["english"] = { [1] = "Reginald Windsor is not to be harmed! He shall pass through untouched!" },
         ["identities"] = { [1] = { ["kind"] = "code", ["value"] = "rdwrisnttobehdheslpsthud" } },
@@ -530,13 +578,13 @@ local chat_rows = {
     ["Major Mattingly:bkintegyofyrkgadcyhsbgfhtoalwotntesgcyofsd"] = {
         ["english"] = { [1] = "Bask in the glory of your King, and carry his blessing forth to all who threaten the shining city of Stormwind!" },
         ["identities"] = { [1] = { ["kind"] = "code", ["value"] = "bkintegyofyrkgadcyhsbgfhtoalwotntesgcyofsd" } },
-        ["npcs"] = { [1] = "Major Mattingly" },
+        ["npcs"] = { [1] = "Major Mattingly", [2] = "Stormwind Crier" },
         ["text"] = "Грійтеся в променях слави свого короля й несіть його благословення всім, хто загрожує осяйному Штормовію!",
     },
     ["Major Mattingly:hrmecsofsdrrtsdyfrgthsofteaehesnrdbdclwfofbsdkhe"] = {
         ["english"] = { [1] = "Hear me, citizens of Stormwind! Remember this day, for great heroes of the Alliance have slain Rend Blackhand, cruel warchief of Blackrock's Dark Horde!" },
         ["identities"] = { [1] = { ["kind"] = "code", ["value"] = "hrmecsofsdrrtsdyfrgthsofteaehesnrdbdclwfofbsdkhe" } },
-        ["npcs"] = { [1] = "Major Mattingly" },
+        ["npcs"] = { [1] = "Major Mattingly", [2] = "Stormwind Crier" },
         ["text"] = "Слухайте мене, жителі Штормовію! Запам’ятайте цей день: великі герої Альянсу знищили Ренда Чорнорука, жорстокого воєвождя Темної Орди Чорноскельної гори!",
     },
     ["Melris Malagan:reehoycnreceeehdbrfnhsrdttalaebdhsteaemtwhhmatsdkpyujtbnrdmegtmeon"] = {
