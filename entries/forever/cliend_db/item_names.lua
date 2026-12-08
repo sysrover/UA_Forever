@@ -4,7 +4,7 @@ local _, addon_table = ...
 
 local database = {
     sourceBuild = "1.60.1.71139",
-    count = 25530,
+    count = 25556,
     rows = {
         [18757] = "Diabolic Mantle",
         [25] = "Worn Shortsword",
@@ -25536,6 +25536,33 @@ local database = {
         [11422] = "Goblin Engineer's Renewal Gift",
         [11423] = "Gnome Engineer's Renewal Gift",
         [219326] = "Seed of Renewal",
+        -- Additional names from the Forever 1.60.1.71309 client tables.
+        [98550] = "Blossoming Ancient",
+        [229368] = "Gill'el",
+        [244228] = "Sash of the Tipsy Sage",
+        [244229] = "Angler's Mantle",
+        [244230] = "Strawhat of Frosted Currents",
+        [244231] = "Ensemble: Stillwater Fisher Attire",
+        [244352] = "Cloak of the Veiled Paws",
+        [275818] = "Pinky",
+        [285352] = "Tabard of Eternal Exploration",
+        [285353] = "Eternal Explorer's Backpack",
+        [285354] = "Azurky",
+        [286724] = "Verdant Sea Turtle",
+        [286727] = "Crimson Rooster",
+        [286756] = "Spectral Wolf Pack",
+        [287620] = "Rugged Totemic Backpack",
+        [287621] = "Gilded Blademaster's Chestpiece",
+        [287622] = "Gilded Blademaster's Belt",
+        [287623] = "Gilded Blademaster's Legguards",
+        [287624] = "Gilded Blademaster's Boots",
+        [287625] = "Gilded Blademaster's Gloves",
+        [287626] = "Gilded Blademaster's Banner",
+        [287627] = "Gilded Blademaster's Collar",
+        [287628] = "Gilded Blademaster's Shoulders",
+        [287647] = "Ensemble: Gilded Blademaster's Armor",
+        [287648] = "Gilded Blademaster's Greatsword",
+        [288185] = "Adventurer's Tent",
     },
 }
 

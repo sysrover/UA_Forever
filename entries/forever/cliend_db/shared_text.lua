@@ -27,7 +27,7 @@ addonTable.language = {
     ["Demonic"] = "демонічна",
     ["Draconic"] = "драконяча",
     ["Dwarvish"] = "дворфійська",
-    ["Furbolg"] = "мова хутропузів",
+    ["Furbolg"] = "мова фурболґів",
     ["Gnomish"] = "гномська",
     ["Gutterspeak"] = "босотна",
     ["Kalimag"] = "калімаґ",
@@ -42,7 +42,7 @@ addonTable.language = {
 
 addonTable.misc = {
     ["Boosted Rest"] = "Покращений відпочинок",
-    ["Check in on Mountaineer Gretchen west of Kharanos."] = "Навідайте горянинку Ґретхен на захід від Хараноса.",
+    ["Check in on Mountaineer Gretchen west of Kharanos."] = "Навідайте горянку Ґретхен на захід від Хараноса.",
     ["Deliver Steelgrill's Tools to Beldin Steelgrill."] = "Доставте інструменти Сталешквара Белдіну Сталешквару.",
     ["Frostmane Headhunter slain"] = "Морозогривих мисливців за головами вбито",
     ["Fully explore Frostmane Hold"] = "Повністю дослідіть поселення Морозогривих",

@@ -5,7 +5,7 @@ local _, addon_table = ...
 
 local database = {
     sourceBuild = "1.60.1.71139",
-    count = 33187,
+    count = 33197,
     rows = {
         [1] = "Word of Recall (OLD)",
         [3] = "Word of Mass Recall (OLD)",
@@ -33194,6 +33194,17 @@ local database = {
         [1334663] = "(DNT) Watchers Reputation + 250",
         [1334681] = "Fixate",
         [1334687] = "Coiled Gallows",
+        -- Additional names from the Forever 1.60.1.71309 client tables.
+        [142880] = "Blossoming Ancient",
+        [464808] = "Gill'el",
+        [1236676] = "Ensemble: Stillwater Fisher Attire",
+        [1297823] = "Pinky",
+        [1318286] = "Summon Azurky",
+        [1321200] = "Verdant Sea Turtle",
+        [1321221] = "Crimson Rooster",
+        [1321233] = "Spectral Wolf Pack",
+        [1323998] = "Ensemble: Gilded Blademaster's Armor",
+        [1325145] = "Adventurer's Tent",
     },
 }
 
