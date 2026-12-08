@@ -2844,6 +2844,7 @@ addonTable.zone = {
     ["The Barrens"] = "Степи",
     ["The Barrier Hills"] = "Межові пагорби",
     ["The Bazaar"] = "Базар",
+    ["The Barrow Deeps"] = "Курганні глибини",
     ["The Black Morass"] = "Чорні драгви",
     ["The Blackwald"] = "Чорноліс",
     ["The Blood Furnace"] = "Кузня Крові",

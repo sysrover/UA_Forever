@@ -2,7 +2,7 @@
 local _, addonTable = ...
 
 addonTable.forever_client_catalog = {
-    ["build"] = "1.60.1.71139",
+    ["build"] = "1.60.1.71309",
     ["generated"] = "2026-11-25T02:53:56.685192+00:00",
 }
 

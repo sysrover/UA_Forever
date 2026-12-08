@@ -1,37 +1,37 @@
 {
-  "sourceBuild": "1.60.1.71139",
-  "factionSourceBuild": "1.60.1.71139",
+  "sourceBuild": "1.60.1.71309",
+  "factionSourceBuild": "1.60.1.71309",
   "factions": 253,
   "factionNamesUk": 253,
   "factionDescriptionsUk": 59,
-  "itemSourceBuild": "1.60.1.71139",
-  "skillLineSourceBuild": "1.60.1.71139",
-  "traitSourceBuild": "1.60.1.71139",
-  "spellIDs": 33445,
-  "names": 33187,
-  "descriptions": 17913,
-  "auraDescriptions": 7938,
+  "itemSourceBuild": "1.60.1.71309",
+  "skillLineSourceBuild": "1.60.1.71309",
+  "traitSourceBuild": "1.60.1.71309",
+  "spellIDs": 33486,
+  "names": 33215,
+  "descriptions": 17925,
+  "auraDescriptions": 7944,
   "skillLines": 154,
   "spellsWithSkillLines": 7381,
   "itemIDs": 27220,
-  "itemNames": 25530,
+  "itemNames": 25556,
   "itemDescriptions": 4963,
   "itemsWithSpellEffects": 9021,
   "missingItemEffectLinks": 8,
   "itemEffectLinks": 12651,
   "resolvedItemSpellEffects": 12643,
-  "itemNamesUk": 25530,
+  "itemNamesUk": 25565,
   "itemNamesUkMissing": 0,
   "itemNamesNeedTranslation": 0,
   "itemDescriptionsUk": 4963,
   "itemDescriptionsNeedTranslation": 0,
-  "spellNamesUkV4": 33173,
-  "spellNamesNeedTranslation": 14,
+  "spellNamesUkV4": 33199,
+  "spellNamesNeedTranslation": 17,
   "itemNamesUkComplete": true,
-  "spellDescriptionsUk": 17875,
+  "spellDescriptionsUk": 17887,
   "spellDescriptionsNeedTranslation": 39,
   "spellNamesUkV4Complete": false,
-  "auraDescriptionsUk": 7900,
+  "auraDescriptionsUk": 7906,
   "auraDescriptionsNeedTranslation": 38,
   "auraDescriptionsUkComplete": false,
   "previousTranslationImport": {
@@ -3519,5 +3519,145 @@
       268710
     ],
     "inGameVerified": false
+  },
+  "build71309Update": {
+    "sourceBuild": "1.60.1.71309",
+    "previousBuild": "1.60.1.71139",
+    "inventory": "build/forever-client-inventory/71309",
+    "cacheSHA256": "371c7147401a36ec6fa64426572f52a89dd2f2b5bc07f7545c8d2a0aa8d90822",
+    "cacheProvenance": "build/forever-client-inventory/71309/cache-snapshot/provenance.json",
+    "comparison": "build/forever-client-inventory/71309/content-diff.json",
+    "spellChanges": {
+      "spell_names": {
+        "updatedEnglishIDs": [
+          1331365,
+          1333985,
+          1334153,
+          1334241,
+          1334244,
+          1334278,
+          1334308,
+          1334648,
+          1334649,
+          1334651,
+          1334652,
+          1334653,
+          1334663,
+          1334683,
+          1334689,
+          1334954,
+          1335243,
+          1335330,
+          1335338,
+          1335423
+        ],
+        "updatedUkrainianIDs": [
+          1331365,
+          1333985,
+          1334241,
+          1334244,
+          1334278,
+          1334308,
+          1334648,
+          1334649,
+          1334651,
+          1334652,
+          1334683,
+          1334689,
+          1334954,
+          1335330,
+          1335338
+        ],
+        "technicalIDs": [
+          1334153,
+          1334653,
+          1334663,
+          1335243,
+          1335423
+        ]
+      },
+      "spell_descriptions": {
+        "updatedEnglishIDs": [
+          16120,
+          408498,
+          1317257,
+          1329286,
+          1331365,
+          1334241,
+          1334244,
+          1334278,
+          1334648,
+          1334649,
+          1334651,
+          1334652,
+          1334683,
+          1334689,
+          1334954,
+          1335330
+        ],
+        "updatedUkrainianIDs": [
+          16120,
+          408498,
+          1317257,
+          1329286,
+          1331365,
+          1334241,
+          1334244,
+          1334278,
+          1334648,
+          1334649,
+          1334651,
+          1334652,
+          1334683,
+          1334689,
+          1334954,
+          1335330
+        ],
+        "technicalIDs": []
+      },
+      "aura_descriptions": {
+        "updatedEnglishIDs": [
+          408505,
+          1329285,
+          1334244,
+          1334278,
+          1334683,
+          1334689,
+          1334954
+        ],
+        "updatedUkrainianIDs": [
+          408505,
+          1329285,
+          1334244,
+          1334278,
+          1334683,
+          1334689,
+          1334954
+        ],
+        "technicalIDs": []
+      }
+    },
+    "unlinkedTraitEntryIDs": [
+      129646,
+      129667,
+      130594
+    ],
+    "zoneAliases": [
+      "The Barrow Deeps"
+    ],
+    "inGameVerified": false,
+    "cacheReview": "build/forever-client-inventory/71309/cache-review.json",
+    "cachedNpcNameIDs": [
+      7546,
+      8964,
+      270294,
+      277993
+    ],
+    "cachedNpcSourceIDs": [
+      7466,
+      10980,
+      11100,
+      11636
+    ]
   }
 }

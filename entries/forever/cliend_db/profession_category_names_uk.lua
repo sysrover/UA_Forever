@@ -4,8 +4,8 @@
 local _, addon_table = ...
 
 addon_table.client_profession_category_names_uk = {
-    sourceBuild = "1.60.1.71139",
-    count = 108,
+    sourceBuild = "1.60.1.71309",
+    count = 109,
     rows = {
         [2399] = "Ювелірна справа (PROTOTYPE)",
         [2400] = "Ювелірна справа (PROTOTYPE)",
@@ -63,6 +63,7 @@ addon_table.client_profession_category_names_uk = {
         [2548] = "Мета-самоцвіти",
         [2552] = "Плащі",
         [2554] = "Шкіряні наплічники",
+        [2560] = "Шкіряні чоботи",
         [2562] = "Кольчужні наплічники",
         [2569] = "Накладки для обладунків",
         [2570] = "Сагайдаки",
