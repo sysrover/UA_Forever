@@ -20485,6 +20485,7 @@ local ui = {
     ["You cannot do that until you read your current GM response."] = "Цього не можна зробити, доки ви не прочитаєте поточну відповідь майстра гри.",
     ["You cannot do that while airborne."] = "Ви не можете цього зробити в повітрі.",
     ["You cannot do that while in a pet battle"] = "Цього не можна зробити під час битви улюбленців",
+    ["You cannot do that while in a party or raid group."] = "Ви не можете цього зробити, перебуваючи в групі чи рейді.",
     ["You cannot do that while in a raid group."] = "Ви не можете цього зробити, перебуваючи в рейдовій групі.",
     ["You cannot do that while on a Class Trial."] = "Ви не можете цього зробити під час класового випробування.",
     ["You cannot do that while under Suppressive Fire."] = "Ви не можете цього зробити під пригнічувальним вогнем.",

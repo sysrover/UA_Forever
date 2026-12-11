@@ -3381,6 +3381,7 @@ addonTable.zone = {
     ["Venture Co. Base Camp"] = "опорний табір ТзНБ \"Авантюра\"",
     ["Venture Co. Operations Center"] = "операційний центр ТзНБ \"Авантюра\"",
     ["Verdant Highlands"] = "Зелена височина",
+    ["Verdant Labyrinth"] = "Зелений лабіринт",
     ["Verdant Thicket"] = "Зелена гущавина",
     ["Verdantis River"] = "Буйна річка",
     ["Veridian Point"] = "Малахітова вершина",

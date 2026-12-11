@@ -20367,6 +20367,7 @@ catalog.ui_provenance = {
     ["You cannot do that until you read your current GM response."] = provenance.client_global_strings,
     ["You cannot do that while airborne."] = provenance.client_global_strings,
     ["You cannot do that while in a pet battle"] = provenance.client_global_strings,
+    ["You cannot do that while in a party or raid group."] = provenance.client_global_strings,
     ["You cannot do that while in a raid group."] = provenance.client_global_strings,
     ["You cannot do that while on a Class Trial."] = provenance.client_global_strings,
     ["You cannot do that while under Suppressive Fire."] = provenance.client_global_strings,

@@ -1,37 +1,37 @@
 {
-  "sourceBuild": "1.60.1.71309",
-  "factionSourceBuild": "1.60.1.71309",
+  "sourceBuild": "1.60.1.71346",
+  "factionSourceBuild": "1.60.1.71346",
   "factions": 253,
   "factionNamesUk": 253,
   "factionDescriptionsUk": 59,
-  "itemSourceBuild": "1.60.1.71309",
-  "skillLineSourceBuild": "1.60.1.71309",
-  "traitSourceBuild": "1.60.1.71309",
-  "spellIDs": 33486,
-  "names": 33215,
-  "descriptions": 17925,
-  "auraDescriptions": 7944,
+  "itemSourceBuild": "1.60.1.71346",
+  "skillLineSourceBuild": "1.60.1.71346",
+  "traitSourceBuild": "1.60.1.71346",
+  "spellIDs": 33551,
+  "names": 33279,
+  "descriptions": 17967,
+  "auraDescriptions": 7965,
   "skillLines": 154,
   "spellsWithSkillLines": 7381,
-  "itemIDs": 27220,
-  "itemNames": 25556,
-  "itemDescriptions": 4963,
+  "itemIDs": 27539,
+  "itemNames": 25897,
+  "itemDescriptions": 4966,
   "itemsWithSpellEffects": 9021,
   "missingItemEffectLinks": 8,
   "itemEffectLinks": 12651,
   "resolvedItemSpellEffects": 12643,
-  "itemNamesUk": 25565,
-  "itemNamesUkMissing": 0,
-  "itemNamesNeedTranslation": 0,
-  "itemDescriptionsUk": 4963,
+  "itemNamesUk": 25903,
+  "itemNamesUkMissing": 3,
+  "itemNamesNeedTranslation": 3,
+  "itemDescriptionsUk": 4966,
   "itemDescriptionsNeedTranslation": 0,
-  "spellNamesUkV4": 33199,
+  "spellNamesUkV4": 33263,
   "spellNamesNeedTranslation": 17,
-  "itemNamesUkComplete": true,
-  "spellDescriptionsUk": 17887,
+  "itemNamesUkComplete": false,
+  "spellDescriptionsUk": 17929,
   "spellDescriptionsNeedTranslation": 39,
   "spellNamesUkV4Complete": false,
-  "auraDescriptionsUk": 7906,
+  "auraDescriptionsUk": 7927,
   "auraDescriptionsNeedTranslation": 38,
   "auraDescriptionsUkComplete": false,
   "previousTranslationImport": {
@@ -3659,5 +3659,102 @@
       11100,
       11636
     ]
+  },
+  "build71346Update": {
+    "sourceBuild": "1.60.1.71346",
+    "previousBuild": "1.60.1.71309",
+    "inventory": "build/forever-client-inventory/71346/71346-hotfix-4bf87ed9483f",
+    "cacheSHA256": "4bf87ed9483fc93244aef58ae07dfc0bf5d661939edc32083cd67adff2576f52",
+    "cacheProvenance": "build/forever-client-inventory/71346/71346-hotfix-4bf87ed9483f/cache-snapshot/provenance.json",
+    "comparison": "build/forever-client-inventory/71346/71346-hotfix-4bf87ed9483f/content-diff.json",
+    "translationReview": "build/forever-client-inventory/71346/71346-hotfix-4bf87ed9483f/translation-review.json",
+    "itemNamesAdded": 341,
+    "itemMetadataRowsUpdated": 115,
+    "spellReagentIDsUpdated": 191,
+    "itemSetsUpdated": 11,
+    "itemNamesReusedFromLinkedSpellIDs": {
+      "17064": [
+        1305424
+      ],
+      "17067": [
+        1305405
+      ],
+      "228162": [
+        1305416
+      ],
+      "228166": [
+        1305400
+      ],
+      "278208": [
+        1308118
+      ],
+      "278216": [
+        1306676
+      ],
+      "278218": [
+        1306682
+      ],
+      "278223": [
+        1306905
+      ],
+      "278258": [
+        1306686,
+        1306687
+      ],
+      "278278": [
+        1306786
+      ],
+      "278304": [
+        1308128
+      ],
+      "278419": [
+        1307014
+      ],
+      "278433": [
+        1307199,
+        1318328
+      ],
+      "278440": [
+        1307208
+      ],
+      "278450": [
+        1307334
+      ],
+      "278476": [
+        1307792
+      ],
+      "278551": [
+        1305732
+      ],
+      "278656": [
+        1308351,
+        1308352
+      ],
+      "278661": [
+        1308843
+      ],
+      "278930": [
+        1308816
+      ],
+      "278963": [
+        1308939
+      ],
+      "279519": [
+        1308250
+      ],
+      "280579": [
+        1309271
+      ]
+    },
+    "removedAuraDescriptionIDs": [
+      1294269
+    ],
+    "newUiGlobalTags": [
+      "SPELL_FAILED_CUSTOM_ERROR_6017"
+    ],
+    "newZoneNames": [
+      "Verdant Labyrinth"
+    ],
+    "inGameVerified": false
   }
 }

@@ -4,7 +4,7 @@
 local _, addon_table = ...
 
 addon_table.client_profession_category_names_uk = {
-    sourceBuild = "1.60.1.71309",
+    sourceBuild = "1.60.1.71346",
     count = 109,
     rows = {
         [2399] = "Ювелірна справа (PROTOTYPE)",
