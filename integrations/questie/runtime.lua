@@ -60,8 +60,9 @@ end
 
 questie.available = function ()
     local addons = _G.C_AddOns
-    return addons ~= nil and type(addons.GetAddOnMetadata) == "function"
-        and addons.GetAddOnMetadata("Questie", "X-QuestieDB-Contract") == "5"
+    if not addons or type(addons.GetAddOnMetadata) ~= "function" then return false end
+    local contract = addons.GetAddOnMetadata("Questie", "X-QuestieDB-Contract")
+    return contract == "5" or contract == "6"
 end
 
 local function enabled()
