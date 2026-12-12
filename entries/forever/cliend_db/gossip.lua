@@ -2,6 +2,54 @@
 local _, addonTable = ...
 
 local rows = {
+    ["258317:hycs"] = {
+        ["english"] = { [1] = "Howdy, <class>!" },
+        ["identities"] = { [1] = { ["kind"] = "code", ["value"] = "hycs" } },
+        ["npcs"] = { [1] = 258317 },
+        ["priority"] = 3,
+        ["roles"] = { ["greeting"] = true },
+        ["text"] = "Привіт, {клас:к}!",
+    },
+    ["259352:wryuwtstitotayiegtlgstadofme"] = {
+        ["english"] = { [1] = "Whatever you want, spit it out already. I've got a long shift ahead of me." },
+        ["identities"] = { [1] = { ["kind"] = "code", ["value"] = "wryuwtstitotayiegtlgstadofme" } },
+        ["npcs"] = { [1] = 259352 },
+        ["priority"] = 3,
+        ["roles"] = { ["greeting"] = true },
+        ["text"] = "Що б там тобі не знадобилося, кажи вже. Попереду в мене довга зміна.",
+    },
+    ["259961:letlyakditateybnwrifyuhdaltelsidingnsgasseasceofassdastesaidmeyrhdsn"] = {
+        ["english"] = { [1] = "Lemme tell ya, kid. It ain't easy bein' a wharfmaster. If you heard all the logistics involved in gettin' something as simple as a crate of apples shipped across the sea, it'd make your head spin." },
+        ["identities"] = { [1] = { ["kind"] = "code", ["value"] = "letlyakditateybnwrifyuhdaltelsidingnsgasseasceofassdastesaidmeyrhdsn" } },
+        ["npcs"] = { [1] = 259961 },
+        ["priority"] = 3,
+        ["roles"] = { ["greeting"] = true },
+        ["text"] = "От що я тобі скажу, малечо. Керувати причалом — справа нелегка. Якби тобі розповіли, скільки всього треба влаштувати, щоб переправити морем хоча б ящик яблук, у тебе б голова обертом пішла.",
+    },
+    ["260359:ifyelntochretoseorintsyecetotertpe"] = {
+        ["english"] = { [1] = "If you're lookin' to catch a ride to Steamwheedle over in Tanaris, you've come to the right place." },
+        ["identities"] = { [1] = { ["kind"] = "code", ["value"] = "ifyelntochretoseorintsyecetotertpe" } },
+        ["npcs"] = { [1] = 260359 },
+        ["priority"] = 3,
+        ["roles"] = { ["greeting"] = true },
+        ["text"] = "Якщо хочеш допливти до порту Паровиманювання в Танарісі, то ти за адресою.",
+    },
+    ["263120:wttehldoyuwtctyuseimbyhewydtyumeyfuladhezkprmeardkmsrgdy"] = {
+        ["english"] = { [1] = "What the hell do you want? Can't you see I'm busy here?\r\n\r\nWhy don't you make yourself useful and have Zizplink pour me another drink. Mine's running dry." },
+        ["identities"] = { [1] = { ["kind"] = "code", ["value"] = "wttehldoyuwtctyuseimbyhewydtyumeyfuladhezkprmeardkmsrgdy" } },
+        ["npcs"] = { [1] = 263120 },
+        ["priority"] = 3,
+        ["roles"] = { ["greeting"] = true },
+        ["text"] = "Якого біса тобі треба? Не бачиш, що я зайнятий?\r\n\r\nЗроби хоч щось путнє: попроси Зізплінка налити мені ще. У мене в кухлі вже майже порожньо.",
+    },
+    ["270054:teisslmhwktobedetosntsbntewsadtedsofiebtamhdtobeptofttps"] = {
+        ["english"] = { [1] = "There is still much work to be done to strengthen ties between the Wildhammers and the dwarves of Ironforge, but I am honored to be a part of that process." },
+        ["identities"] = { [1] = { ["kind"] = "code", ["value"] = "teisslmhwktobedetosntsbntewsadtedsofiebtamhdtobeptofttps" } },
+        ["npcs"] = { [1] = 270054 },
+        ["priority"] = 3,
+        ["roles"] = { ["greeting"] = true },
+        ["text"] = "Ще багато роботи, щоб зміцнити зв’язки між кланом Дикого Молота й дворфами Залізогарта. Для мене честь долучитися до цієї справи.",
+    },
     ["257437:tsisteptstwejtndtollottetpoftsmnaduhhowtaeyudgaltewyothe"] = {
         ["english"] = { [1] = "This is the perfect spot! We just need to level out the top of this mountain, and...\r\n\r\nUh, hello? What are you doing all the way out here?" },
         ["identities"] = { [1] = { ["kind"] = "code", ["value"] = "tsisteptstwejtndtollottetpoftsmnaduhhowtaeyudgaltewyothe" } },

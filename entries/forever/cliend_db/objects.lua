@@ -4876,6 +4876,10 @@ addonTable.object_ids = {
 }
 
 addonTable.object = {
+    ["Lost Gryphon Egg"] = "Загублене яйце грифона",
+    ["Marsh Gas Vent"] = "Вихід болотного газу",
+    ["Rog'mar Supply Crate"] = "Ящик припасів Роґ'мара",
+    ["Veteran Adventurer's Loyal Companion"] = "Вірний супутник ветерана-мандрівника",
     ["Diplomatic Satchel"] = "Дипломатична торба",
     ["The Coldbringer's Eye"] = "Око Стужевія",
     ["Statue of Malorne"] = "Статуя Малорна",
