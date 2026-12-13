@@ -4,7 +4,7 @@ local _, addon_table = ...
 
 local database = {
     sourceBuild = "1.60.1.71346",
-    count = 4966,
+    count = 4969,
     rows = {
         [728] = "Teaches you how to cook Westfall Stew.",
         [734] = "Upon this iron disk are stamped the words: \"Footman Malakai Stone\"",
@@ -4973,6 +4973,9 @@ local database = {
         [228166] = "Lady Prestor made good use of this.",
         [278661] = "The bearer heard destiny. Others heard madness.",
         [280579] = "Teaches you how to summon this mount.",
+        [282291] = "Teaches you how to summon this companion.",
+        [284042] = "The Dawn Waker",
+        [293714] = "This dented and damaged crate looks like it quite literally fell off the back of a zeppelin.",
     },
 }
 

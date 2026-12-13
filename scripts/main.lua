@@ -1413,11 +1413,13 @@ event_frame:SetScript("OnEvent", function (self, event, ...)
         schedule_trainer_refresh(event)
     elseif event == "GOSSIP_SHOW" or event == "QUEST_DETAIL" or event == "QUEST_PROGRESS"
         or event == "QUEST_COMPLETE" or event == "QUEST_GREETING" then
-        if event ~= "GOSSIP_SHOW" and event ~= "QUEST_GREETING" then
-            schedule_current_quest_capture(event)
+        if event == "GOSSIP_SHOW" then
+            chats.gossip_shown()
         elseif event == "QUEST_GREETING" then
             auto_scan.surface_event("quest-greeting", event)
             quest_greeting_shown()
+        else
+            schedule_current_quest_capture(event)
         end
         -- Rewards have their own domain refresh above; a dialog event must not
         -- walk unrelated map/tracker, merchant, bank and bag roots.

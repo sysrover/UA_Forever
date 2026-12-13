@@ -5,7 +5,7 @@ local _, addon_table = ...
 
 local database = {
     sourceBuild = "1.60.1.71346",
-    count = 33279,
+    count = 33281,
     rows = {
         [1] = "Word of Recall (OLD)",
         [3] = "Word of Mass Recall (OLD)",
@@ -33288,6 +33288,8 @@ local database = {
         [1335799] = "Faulty Wiring",
         [1335843] = "Attack Power 24",
         [1335846] = "Increase Spell Dam 14",
+        [1300599] = "Execute",
+        [1334570] = "Ghoul Plague",
     },
 }
 

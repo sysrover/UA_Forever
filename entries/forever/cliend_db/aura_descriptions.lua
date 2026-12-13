@@ -4,7 +4,7 @@ local _, addon_table = ...
 
 local database = {
     sourceBuild = "1.60.1.71346",
-    count = 7965,
+    count = 7966,
     rows = {
         [10] = "$1279976s1 Frost damage every $t3 $lsecond:seconds;.",
         [17] = "Absorbs $w1 damage.",
@@ -7972,6 +7972,7 @@ local database = {
         [1335345] = "Arcane resistance reduced by $s1%\r\nArcane damage taken increased by $s2%",
         [1335469] = "Physical damage dealt is increased by $s1.\r\nAttack speed increased by $s2%.",
         [1335626] = "Stunned",
+        [1334570] = "Movement speed reduced by $s1%.\r\nPhysical and magical damage dealt is reduced by $s2.",
     },
 }
 

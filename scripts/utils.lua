@@ -266,13 +266,14 @@ utils.item_id_from_link = function (item_link)
     end
 end
 
-utils.chat_bubble_font_string_with_text = function (text)
+utils.chat_bubble_font_string_with_text = function (text, normalize)
     local function secret(value)
         if type(_G.issecretvalue) ~= "function" then return false end
         local ok, result = pcall(_G.issecretvalue, value)
         return not ok or result == true
     end
     if secret(text) or type(text) ~= "string" then return nil end
+    local expected = normalize and normalize(text) or text
     local bubbles_api = _G.C_ChatBubbles
     if not bubbles_api or type(bubbles_api.GetAllChatBubbles) ~= "function" then
         return nil
@@ -304,7 +305,9 @@ utils.chat_bubble_font_string_with_text = function (text)
                                 local text_ok, current = pcall(function ()
                                     return region:GetText()
                                 end)
-                                if text_ok and not secret(current) and current == text then
+                                if text_ok and not secret(current) and type(current) == "string"
+                                    and (current == text or (normalize and normalize(current) == expected)) then
+                                    if normalize then return region, current end
                                     return region
                                 end
                             end
@@ -316,21 +319,27 @@ utils.chat_bubble_font_string_with_text = function (text)
     end
 end
 
--- unit_id is one of https://warcraft.wiki.gg/wiki/UnitId
-utils.npc_id_from_unit_id = function (unit_id)
-    local function secret(value)
-        if type(_G.issecretvalue) ~= "function" then return false end
-        local ok, result = pcall(_G.issecretvalue, value)
-        return not ok or result == true
-    end
-    if type(unit_id) ~= "string" or secret(unit_id)
-        or type(UnitGUID) ~= "function" then return nil end
-    local ok, guid = pcall(UnitGUID, unit_id)
-    if not ok or secret(guid) or type(guid) ~= "string" then return nil end
+local function secret_npc_identity(value)
+    if type(_G.issecretvalue) ~= "function" then return false end
+    local ok, result = pcall(_G.issecretvalue, value)
+    return not ok or result == true
+end
+
+utils.npc_id_from_guid = function (guid)
+    if secret_npc_identity(guid) or type(guid) ~= "string" then return nil end
     local kind, _, _, _, _, id = string_split("-", guid)
-    if id and not secret(id) and (kind == "Creature" or kind == "Vehicle") then
+    if id and not secret_npc_identity(id) and (kind == "Creature" or kind == "Vehicle") then
         return tonumber(id)
     end
+end
+
+-- unit_id is one of https://warcraft.wiki.gg/wiki/UnitId
+utils.npc_id_from_unit_id = function (unit_id)
+    if type(unit_id) ~= "string" or secret_npc_identity(unit_id)
+        or type(UnitGUID) ~= "function" then return nil end
+    local ok, guid = pcall(UnitGUID, unit_id)
+    if not ok then return nil end
+    return utils.npc_id_from_guid(guid)
 end
 
 -- returns 0 in case no quest (no npc quest and quest log is empty)

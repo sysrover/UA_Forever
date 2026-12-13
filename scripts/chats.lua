@@ -85,17 +85,29 @@ local function resolve_npc_name(npc_name, npc_name_uk)
     return utils.cap(entries.get_glossary_text(npc_name, npc_name))
 end
 
-local function translate_chat_bubble(chat_text, chat_text_uk)
+local function normalize_spoken_text(text)
+    return text:gsub("%$[bB]", " "):gsub("|n", " "):gsub("%s+", " "):match("^%s*(.-)%s*$")
+end
+
+local function find_gossip_speech(npc_id, source)
+    if not npc_id or not source or type(entries.find_gossip_translation) ~= "function" then return end
+    local translated = entries.find_gossip_translation(npc_id, normalize_spoken_text(source), false)
+    if translated ~= source then return translated end
+end
+
+local function translate_chat_bubble(chat_text, chat_text_uk, key)
     if not options.can_translate("translate_chat_bubble") then
         return
     end
 
     -- chat bubble is not spawned just yet, so we wait a moment
-    chat_bubble_sequence = chat_bubble_sequence + 1
-    local key = "chat-bubble:" .. chat_bubble_sequence
+    if not key then
+        chat_bubble_sequence = chat_bubble_sequence + 1
+        key = "chat-bubble:" .. chat_bubble_sequence
+    end
     local function find_bubble()
         if not options.can_translate("translate_chat_bubble") then return end
-        local font_string = utils.chat_bubble_font_string_with_text(chat_text)
+        local font_string, original = utils.chat_bubble_font_string_with_text(chat_text, normalize_spoken_text)
         if font_string then
             local combat_text_only = runtime.combat_locked()
             local after_apply
@@ -108,7 +120,7 @@ local function translate_chat_bubble(chat_text, chat_text_uk)
             -- In combat, only replace public text on the existing region.
             -- A short-lived bubble must not be queued for post-combat writes.
             if runtime.apply(font_string, { owner = "chat-bubble", slot = "chat.text",
-                source = chat_text, translated = chat_text_uk,
+                source = original or chat_text, translated = chat_text_uk,
                 priority = runtime.PRIORITY.DOMAIN,
                 combat_text_only = combat_text_only,
                 defer_if_protected = false,
@@ -118,6 +130,20 @@ local function translate_chat_bubble(chat_text, chat_text_uk)
     end
     scheduler.request({ id=key, surface=chats, instance=key,
         callback=find_bubble, delay=0.01, retry_delay=0.1, max_retries=2 })
+end
+
+chats.gossip_shown = function ()
+    local key = "chat-bubble:gossip"
+    scheduler.cancel(key)
+    local gossip = _G.C_GossipInfo
+    if not options.can_translate("translate_chat_bubble") or not gossip
+        or type(gossip.GetText) ~= "function" then return end
+    local npc_id = utils.npc_id_from_unit_id("npc")
+    if not npc_id then return end
+    local ok, source = pcall(gossip.GetText)
+    source = ok and runtime.safe_string_or_nil(source) or nil
+    local translated = find_gossip_speech(npc_id, source)
+    if translated then translate_chat_bubble(source, translated, key) end
 end
 
 local function resolve_lang_name(chat_frame, lang_name)
@@ -163,6 +189,25 @@ local function filter_chat_msg(self, event, chat_text, npc_name, lang_name, ...)
         message = npc_event
     else npc_event = nil end
     local npc_name_uk, chat_text_uk, chat_text_code = entries.get_chat_text(npc_name_key, chat_text, message)
+    local gossip_translation
+    if not chat_text_uk and known_event.verb then
+        gossip_translation = message and message.gossip_translation
+        if gossip_translation == nil then
+            local npc_id = utils.npc_id_from_guid(sender)
+            if not npc_id and (sender == nil or sender == "") then
+                local ok, interacting_name = pcall(UnitName, "npc")
+                if ok and runtime.safe_string_or_nil(interacting_name) == npc_name then
+                    npc_id = utils.npc_id_from_unit_id("npc")
+                end
+            end
+            gossip_translation = find_gossip_speech(npc_id, chat_text) or false
+            if message then message.gossip_translation = gossip_translation end
+        end
+        if gossip_translation then
+            chat_text_uk = gossip_translation
+            npc_name_uk = resolve_npc_name(npc_name, npc_name_uk)
+        end
+    end
 
     if not chat_text_uk and chat_text_code then
         dev_log.missing_chat_text(npc_name_key, chat_text_code, chat_text, lang_name)
