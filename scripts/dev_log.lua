@@ -29,6 +29,18 @@ local restricted_fields = {
         { "MenuManagerProxy", "OpenContextMenu" },
         { "UnitPopupSharedUtil", "IsEnabled" },
     },
+    ["bag-item-use"] = {
+        { false, "ContainerFrameItemButton_OnClick" },
+        { false, "IsModifiedClick" },
+        { false, "MerchantFrame_ResetRefundItem" },
+        { false, "BankUtil_IsAccountBankDepositRefundable" },
+        { "ContainerFrameItemButtonMixin", "OnClick" },
+        { "ContainerFrameItemButtonMixin", "GetBagID" },
+        { "BankFrame", "GetActiveBankType" },
+        { "ItemLocation", "CreateFromBagAndSlot" },
+        { "ItemButtonUtil", "MarkItemSelectionFromBag" },
+        { "C_Container", "UseContainerItem" },
+    },
 }
 
 -- Restricted-action events are synchronous. Capture their stack here, before
@@ -62,23 +74,68 @@ dev_log.mark_restricted_path = function (path, label)
 end
 
 local function restricted_path(function_name, stack)
+    local lower_stack = stack:lower()
+    if (function_name == "UseContainerItem()" or function_name == "UNKNOWN()")
+        and stack:find("'UseContainerItem'", 1, true)
+        and lower_stack:find("blizzard_uipanels_game", 1, true)
+        and lower_stack:find("containerframe.lua", 1, true) then
+        return "bag-item-use"
+    end
     if function_name:match("SetPassThroughButtons%(%s*%)$")
-        and stack:lower():find("blizzard_mapcanvas", 1, true) then
+        and lower_stack:find("blizzard_mapcanvas", 1, true) then
         return "map-canvas"
     end
     if (function_name:match("CheckInteractDistance%(%s*%)$")
         or function_name:match("^SetRaidTarget%(%s*%)$"))
-        and stack:lower():find("blizzard_unitpopupshared", 1, true) then
+        and lower_stack:find("blizzard_unitpopupshared", 1, true) then
         return "unit-menu"
     end
 end
 
 local function marker_snapshot(path)
+    local markers = restricted_markers[path]
+    if not markers then return nil end
     local entries = {}
-    for _, marker in ipairs(restricted_markers[path]) do
+    for _, marker in ipairs(markers) do
         entries[#entries + 1] = string.format("%.3f %s", marker.uptime, marker.label)
     end
     return #entries > 0 and table.concat(entries, "\n") or "<none yet>"
+end
+
+local function variable_security(object, key)
+    local ok, secure, source = pcall(_G.issecurevariable, object, key)
+    if not ok then return "unavailable" end
+    secure = public_diagnostic(secure, "boolean")
+    if secure == true then return "secure" end
+    if secure == false then
+        source = public_diagnostic(source, "string")
+        return source and "tainted (" .. source:sub(1, 80) .. ")" or "tainted"
+    end
+    return "unavailable"
+end
+
+local function append_bag_context(entries)
+    -- Observe field security only. Never read the hovered slot or call its methods.
+    local foci = diagnostic_value(_G.GetMouseFoci, "table")
+    local focus = foci and foci[1]
+    if (public_diagnostic(focus, "table") or public_diagnostic(focus, "userdata"))
+        and diagnostic_value(function () return focus.buttonContext end, "string")
+            == "ButtonContext_ContainerFrameItemButton" then
+        for _, key in ipairs({ "bagID", "GetBagID", "GetID", "OnClick" }) do
+            entries[#entries + 1] = "bagMouseFocus." .. key .. "=" .. variable_security(focus, key)
+        end
+    end
+
+    local api = _G.C_RestrictedActions
+    local kinds = _G.Enum and _G.Enum.AddOnRestrictionType
+    if not api or not kinds then return end
+    for _, name in ipairs({ "Combat", "Encounter", "ChallengeMode", "Map" }) do
+        local kind = public_diagnostic(kinds[name], "number")
+        local active = kind and diagnostic_value(api.IsAddOnRestrictionActive, "boolean", kind)
+        if type(active) == "boolean" then
+            entries[#entries + 1] = "restriction." .. name .. "=" .. tostring(active)
+        end
+    end
 end
 
 local function taint_snapshot(path)
@@ -94,17 +151,11 @@ local function taint_snapshot(path)
         local state = "unavailable"
         if (public_diagnostic(object, "table") or public_diagnostic(object, "userdata"))
             and diagnostic_value(function () return object[key] end, "function") then
-            local ok, secure, source = pcall(_G.issecurevariable, object, key)
-            secure = ok and public_diagnostic(secure, "boolean")
-            if ok and secure == true then
-                state = "secure"
-            elseif ok and secure == false then
-                source = public_diagnostic(source, "string")
-                state = source and "tainted (" .. source:sub(1, 80) .. ")" or "tainted"
-            end
+            state = variable_security(object, key)
         end
         entries[#entries + 1] = (global and global .. "." or "") .. key .. "=" .. state
     end
+    if path == "bag-item-use" then pcall(append_bag_context, entries) end
     return table.concat(entries, "\n")
 end
 

@@ -28,6 +28,7 @@ local enchant_replacement_dialogs = {
 }
 
 local dynamic_dialogs = {
+    ADDON_ACTION_FORBIDDEN = true,
     CONFIRM_SAVE_EQUIPMENT_SET = true,
     DEATH = true,
     XP_LOSS = true, VOICE_CHAT_JOIN_GROUP = true,
@@ -177,6 +178,14 @@ local function translate_dynamic_popup(dialog)
     local translated
     if enchant_replacement then
         translated = format_enchant_replacement(region)
+    elseif dialog.which == "ADDON_ACTION_FORBIDDEN" then
+        local template = runtime.safe_string_or_nil(_G.ADDON_ACTION_FORBIDDEN)
+        if not template then return end
+        local ukrainian = resolver.find_ui(template:gsub("\n", "\\n"), region)
+        if ukrainian then
+            translated = renderer.render_format(template:gsub("\\n", "\n"),
+                ukrainian:gsub("\\n", "\n"), source)
+        end
     else
         -- A player or destination name may already be Ukrainian within the native message.
         translated = resolver.find_ui(source, region)
