@@ -74,20 +74,23 @@ dev_log.mark_restricted_path = function (path, label)
 end
 
 local function restricted_path(function_name, stack)
-    local lower_stack = stack:lower()
     if (function_name == "UseContainerItem()" or function_name == "UNKNOWN()")
-        and stack:find("'UseContainerItem'", 1, true)
-        and lower_stack:find("blizzard_uipanels_game", 1, true)
-        and lower_stack:find("containerframe.lua", 1, true) then
-        return "bag-item-use"
+        and type(auto_scan.diagnostics_enabled) == "function"
+        and auto_scan.diagnostics_enabled()
+        and stack:find("'UseContainerItem'", 1, true) then
+        local lower_stack = stack:lower()
+        if lower_stack:find("blizzard_uipanels_game", 1, true)
+            and lower_stack:find("containerframe.lua", 1, true) then
+            return "bag-item-use"
+        end
     end
     if function_name:match("SetPassThroughButtons%(%s*%)$")
-        and lower_stack:find("blizzard_mapcanvas", 1, true) then
+        and stack:lower():find("blizzard_mapcanvas", 1, true) then
         return "map-canvas"
     end
     if (function_name:match("CheckInteractDistance%(%s*%)$")
         or function_name:match("^SetRaidTarget%(%s*%)$"))
-        and lower_stack:find("blizzard_unitpopupshared", 1, true) then
+        and stack:lower():find("blizzard_unitpopupshared", 1, true) then
         return "unit-menu"
     end
 end
@@ -294,9 +297,8 @@ local function notify(text)
 end
 
 local function put(group, key, value)
-    local diagnostics = options.account
-        and options.account.auto_scan_diagnostics == true
-    if not translation_groups[group] and not diagnostics then return end
+    if not auto_scan.content_enabled()
+        or (not translation_groups[group] and not auto_scan.diagnostics_enabled()) then return end
     local missing = UA_ForeverDB and UA_ForeverDB.missing
     if not missing then return end
     if is_secret(group) or is_secret(key) then return end
@@ -314,12 +316,12 @@ dev_log.prepare = function ()
 end
 
 dev_log.record_id = function (group, id, name, translated)
+    if not auto_scan.content_enabled() then return end
     id = tonumber(id)
     if not group or not id or id <= 0 then return end
 
     local clean_name = safe_name(name)
-    if options.account and options.account.auto_scan_diagnostics == true
-        and UA_ForeverDB and UA_ForeverDB.scan then
+    if auto_scan.diagnostics_enabled() and UA_ForeverDB and UA_ForeverDB.scan then
         local scanned_ids = UA_ForeverDB.scan.ids or {}
         UA_ForeverDB.scan.ids = scanned_ids
         scanned_ids[group] = scanned_ids[group] or {}
@@ -349,11 +351,11 @@ dev_log.record_id = function (group, id, name, translated)
 end
 
 dev_log.record_quest_text = function (id, fields, missing_fields)
+    if not auto_scan.content_enabled() then return end
     id = tonumber(id)
     if not id or id <= 0 or type(fields) ~= "table" then return end
 
-    if options.account and options.account.auto_scan_diagnostics == true
-        and UA_ForeverDB and UA_ForeverDB.scan then
+    if auto_scan.diagnostics_enabled() and UA_ForeverDB and UA_ForeverDB.scan then
         local scanned_ids = UA_ForeverDB.scan.ids or {}
         UA_ForeverDB.scan.ids = scanned_ids
         scanned_ids.quests = scanned_ids.quests or {}

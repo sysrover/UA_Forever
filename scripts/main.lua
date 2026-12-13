@@ -2,7 +2,7 @@ local addon_name, addon_table = ...
 local profiler = addon_table.use("performance_profile")
 local CreateFrame = profiler.frame_factory and profiler.frame_factory("main") or _G.CreateFrame
 local profile_callback = profiler.wrap or function (_, callback) return callback end
-local addon_version = "1.2.4"
+local addon_version = "1.2.5"
 local addon_locale = assert(addon_table.addon_locale_uk,
     "UA Forever addon locale is not loaded")
 local message_text = assert(addon_locale.main, "UA Forever main messages are not loaded")
@@ -246,8 +246,10 @@ local function schedule_trainer_refresh(event)
 end
 
 local function schedule_current_quest_capture(event)
+    if options.account.auto_scan_content ~= true then return end
     local expected_id = translation.get_current_quest_id()
     local function capture()
+        if options.account.auto_scan_content ~= true then return end
         if expected_id and translation.get_current_quest_id() ~= expected_id then return end
         local ok, err = pcall(scanner.capture_current_quest, event)
         if not ok then
@@ -258,10 +260,6 @@ local function schedule_current_quest_capture(event)
     -- The first pass normally sees the data immediately. The short retry
     -- covers Camelot panels whose text getters are filled one frame later.
     scheduler.request("quest-capture:" .. event .. ":initial", nil, capture)
-    if type(quest_ui.refresh_current_dialog) == "function" then
-        scheduler.request("quest-refresh:" .. event .. ":retry", nil,
-            quest_ui.refresh_current_dialog, 0.2)
-    end
     scheduler.request("quest-capture:" .. event .. ":retry", nil, capture, 0.3)
 end
 
@@ -1420,12 +1418,16 @@ event_frame:SetScript("OnEvent", function (self, event, ...)
             quest_greeting_shown()
         else
             schedule_current_quest_capture(event)
+            if type(quest_ui.refresh_current_dialog) == "function" then
+                scheduler.request("quest-refresh:" .. event .. ":retry", nil,
+                    quest_ui.refresh_current_dialog, 0.2)
+            end
         end
         -- Rewards have their own domain refresh above; a dialog event must not
         -- walk unrelated map/tracker, merchant, bank and bag roots.
         schedule_panel_refresh({ "quest-gossip" }, { QuestFrame = true, GossipFrame = true })
     elseif event == "QUEST_LOG_UPDATE" then
-        if options.account.auto_scan_content or options.account.dev_mode then
+        if options.account.auto_scan_content == true then
             scheduler.request("quest-log-capture", nil,
                 scanner.capture_quest_log, 0.2)
         end

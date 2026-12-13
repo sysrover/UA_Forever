@@ -121,10 +121,19 @@ local technical_scan_fields = {
     "windowProbe", "fullObjectScan", "mapTextureProbe",
 }
 
-local function diagnostics_enabled()
+local function content_enabled()
+    return options.account and options.account.auto_scan_content == true
+end
+
+local function diagnostics_requested()
     return options.account and options.account.auto_scan_diagnostics == true
 end
 
+local function diagnostics_enabled()
+    return content_enabled() and diagnostics_requested()
+end
+
+auto_scan.content_enabled = content_enabled
 auto_scan.diagnostics_enabled = diagnostics_enabled
 
 local function safe_text(value)
@@ -132,8 +141,7 @@ local function safe_text(value)
 end
 
 local function bucket(group)
-    if not options.account or not options.account.auto_scan_content
-        or not UA_ForeverDB then return nil end
+    if not content_enabled() or not UA_ForeverDB then return nil end
     if diagnostic_groups[group] and not diagnostics_enabled() then return nil end
     cleared = false
     UA_ForeverDB.scan = UA_ForeverDB.scan or {}
@@ -1217,7 +1225,7 @@ auto_scan.export_text = function ()
         and UA_ForeverDB.scan.restrictedActions or {}
     local saved_mouse_probe = UA_ForeverDB and UA_ForeverDB.scan
         and UA_ForeverDB.scan.mouseProbe
-    local include_diagnostics = diagnostics_enabled()
+    local include_diagnostics = diagnostics_requested()
     if not include_diagnostics
         and type(auto_scan.clear_diagnostics) == "function" then
         auto_scan.clear_diagnostics()
