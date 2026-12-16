@@ -25,6 +25,12 @@ local repeatable_offers = {
     [7922] = marks_offer, [7923] = marks_offer, [7924] = marks_offer, [7925] = marks_offer,
 }
 
+-- Spoken's older titles for quests whose dialogue still matches Forever.
+local quest_title_aliases = {
+    [1425] = { forever = "Deliver the First Shipment", spoken = "Deliver the Shipment" },
+    [3518] = { forever = "Delivery to Magatha Grimtotem", spoken = "Delivery to Magatha" },
+}
+
 local function readable(value)
     return not runtime.is_secret_value(value) and type(value) == "string" and value ~= ""
 end
@@ -39,8 +45,16 @@ local function matched_name_entry(category, id, title)
     if not entry then return nil end
     if readable(entry.en) and readable(title)
         and not utils.same_english_name(entry.en, title)
-        and not (readable(entry[1]) and utils.same_english_name(entry[1], title)) then return nil end
+        and not (readable(entry[1]) and utils.same_english_name(entry[1], title)) then
+        local alias = category == "quest" and quest_title_aliases[id]
+        if not alias or not utils.same_english_name(entry.en, alias.forever)
+            or not utils.same_english_name(title, alias.spoken) then return nil end
+    end
     return entry
+end
+
+spoken.quest_entry = function (id, title)
+    return matched_name_entry("quest", id, title)
 end
 
 spoken.quest_text = function (id, field, source)
@@ -80,7 +94,7 @@ spoken.prepare_playback = function ()
         local id, kind
         if readable(clip.unitGUID) then id, kind = quests.Utils:ReadIDFromGUID(clip.unitGUID) end
         if field and translation.get_quest_language() ~= "en" then
-            local quest = matched_name_entry("quest", clip.questID, clip.title)
+            local quest = spoken.quest_entry(clip.questID, clip.title)
             if quest then
                 if options.section_enabled("quest_text") then
                     local source = readable(clip.text) and clip.text or (readable(clip.packText) and clip.packText or nil)

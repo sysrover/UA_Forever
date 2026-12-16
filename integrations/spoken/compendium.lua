@@ -5,7 +5,6 @@ local options = addon_table.use("options")
 local entries = addon_table.use("entries")
 local translation = addon_table.use("translation")
 local runtime = addon_table.use("translation_runtime")
-local utils = addon_table.use("utils")
 local assets = addon_table.use("assets")
 local resolver = addon_table.use("translation_resolver")
 local hooks = addon_table.use("translation_hooks").bind("spoken-compendium")
@@ -47,15 +46,7 @@ local function quest_enabled(section)
     return options.section_enabled(section) and translation.get_quest_language() ~= "en"
 end
 
-local function quest_entry(id, title)
-    if runtime.is_secret_value(id) or type(id) ~= "number" or id <= 0 then return nil end
-    local entry = entries.get_entry("quest", id, 1)
-    if not entry then return nil end
-    if readable(entry.en) and readable(title)
-        and not utils.same_english_name(entry.en, title)
-        and not utils.same_english_name(entry[1], title) then return nil end
-    return entry
-end
+local quest_entry = spoken.quest_entry
 
 local function copy(source)
     local result = {}

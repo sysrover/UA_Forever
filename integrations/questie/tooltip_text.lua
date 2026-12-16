@@ -67,14 +67,18 @@ text.add_quest = function (sources, id, displayed_name, displayed_description, i
     end
     english = english or (entry and entry.en)
         or (type(raw) == "function" and raw(id, "name"))
-    add(sources, displayed_name, english)
+    local variant = addon_table.questie_quest_names_uk and addon_table.questie_quest_names_uk[id]
+    local variant_name = variant and variant.uk
+    displayed_name = safe_string(displayed_name)
+    add(sources, displayed_name, displayed_name and displayed_name == variant_name and variant.en or english)
     if entry then
         add(sources, entry[1], english)
         add(sources, entry[3], entry.source and entry.source[3])
         for original, localized in pairs(entry.tasks or {}) do add(sources, localized, original) end
     end
     if type(get) ~= "function" or type(raw) ~= "function" then return end
-    add(sources, get(id, "name"), english)
+    local provider_name = safe_string(get(id, "name"))
+    add(sources, provider_name, provider_name and provider_name == variant_name and variant.en or english)
     local original_description = raw(id, "objectivesText")
     add_list(sources, displayed_description, original_description)
     add_list(sources, get(id, "objectivesText"), original_description)

@@ -1253,6 +1253,7 @@ event_frame:SetScript("OnEvent", function (self, event, ...)
             prepare_fojji(true)
         end
         if spoken.handles_addon(loaded_addon) then prepare_spoken() end
+        if loaded_addon == "Questie" and questie.prepare then questie.prepare() end
         if loaded_addon == "Questie" and questie.prepare_tracker then questie.prepare_tracker() end
         if loaded_addon == "Questie" and questie.prepare_map_tooltip then questie.prepare_map_tooltip() end
         if loaded_addon == "QuestieTrace" and questie.prepare_trace then questie.prepare_trace() end

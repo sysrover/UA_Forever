@@ -2,9 +2,12 @@ local _, addon_table = ...
 local questie = addon_table.use("questie")
 local options = addon_table.use("options")
 local runtime = addon_table.use("translation_runtime")
+local quest_names_uk = addon_table.questie_quest_names_uk
+local unregistered_ui = addon_table.questie_unregistered_ui_uk
 local localized_trace
 
 local function translate_existing(_, source)
+    if unregistered_ui[source] then return unregistered_ui[source] end
     if source:find("%", 1, true) then return end
     local text = addon_table.forever_ui[source] or addon_table.zone[source]
     if type(text) == "string" and text ~= "" and not text:find("%", 1, true) then return text end
@@ -17,10 +20,15 @@ local function quest_lookup()
 
     local quests = _G.LibQuestieDB and _G.LibQuestieDB.Quest
     local get = quests and quests.Get
+    local raw = quests and (quests.GetRaw or get)
     local rows = {}
     local function collect(entries)
         for id, entry in pairs(entries or {}) do
             local name = names_enabled and entry[1] or nil
+            local variant = name and quest_names_uk[id]
+            if variant and type(raw) == "function" and raw(id, "name") == variant.en then
+                name = variant.uk
+            end
             local objective
             local source = text_enabled and entry.source and entry.source[3]
             local text = entry[3]
@@ -103,8 +111,25 @@ questie.prepare_trace = function ()
     end
 end
 
+local function register_missing_ui()
+    local loader = _G.QuestieLoader
+    if not loader or type(loader.ImportModule) ~= "function" then return end
+    local l10n = loader:ImportModule("l10n")
+    local translations = l10n and l10n.translations
+    if type(translations) ~= "table" then return end
+    for source, translated in pairs(unregistered_ui) do
+        if not translations[source] then translations[source] = { enUS = true } end
+        translations[source].ukUA = translated
+    end
+end
+
 questie.prepare = function ()
-    if _G.QUESTIE_LOCALES_OVERRIDE or not enabled() then return end
+    if not enabled() then return end
+    local override = _G.QUESTIE_LOCALES_OVERRIDE
+    if override then
+        if override.translations == addon_table.questie_locale_uk then register_missing_ui() end
+        return
+    end
 
     -- Publish before Questie's login initializer snapshots its UI locale
     -- and forwards these lookups to the Forever database provider.
@@ -117,4 +142,5 @@ questie.prepare = function ()
         npcNameLookup = npc_lookup,
         objectLookup = object_lookup,
     }
+    register_missing_ui()
 end
