@@ -2,6 +2,13 @@
 local _, addonTable = ...
 
 local chat_rows = {
+    ["BroadcastText:304779"] = { ["broadcastTextID"] = 304779, ["english"] = { [1] = "Pain will loosen your lips!" }, ["npcs"] = { }, ["priority"] = 2, ["text"] = "Біль розв’яже тобі язика!" },
+    ["BroadcastText:306277"] = { ["broadcastTextID"] = 306277, ["english"] = { [1] = "Intruders! Here? Get 'em, boys!" }, ["npcs"] = { }, ["priority"] = 2, ["text"] = "Чужинці! Тут?! Хапайте їх, хлопці!" },
+    ["BroadcastText:306783"] = { ["broadcastTextID"] = 306783, ["english"] = { [1] = "Death is all you will find here!" }, ["npcs"] = { }, ["priority"] = 2, ["text"] = "Тут на тебе чекає сама смерть!" },
+    ["BroadcastText:306784"] = { ["broadcastTextID"] = 306784, ["english"] = { [1] = "I grow tired of our little game!" }, ["npcs"] = { }, ["priority"] = 2, ["text"] = "Мені вже набридла ця гра!" },
+    ["BroadcastText:306785"] = { ["broadcastTextID"] = 306785, ["english"] = { [1] = "You will... never find..." }, ["npcs"] = { }, ["priority"] = 2, ["text"] = "Ви… ніколи не знайдете…" },
+    ["BroadcastText:306786"] = { ["broadcastTextID"] = 306786, ["english"] = { [1] = "You dare interfere?! My queen shall have her prize!" }, ["npcs"] = { }, ["priority"] = 2, ["text"] = "Як ви смієте втручатися?! Моя королева отримає свою здобич!" },
+    ["BroadcastText:306787"] = { ["broadcastTextID"] = 306787, ["english"] = { [1] = "Are you quicker than my blades?" }, ["npcs"] = { }, ["priority"] = 2, ["text"] = "Ви швидші за мої клинки?" },
     ["Lore Keeper of Norgannon:gsmshebnadbytedsofnntoatyu"] = {
         ["english"] = { [1] = "Greetings, mortals!  I have been activated by the Discs of Norgannon to assist you!" },
         ["identities"] = { [1] = { ["kind"] = "code", ["value"] = "gsmshebnadbytedsofnntoatyu" } },

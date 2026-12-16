@@ -4,8 +4,13 @@ local _, addon_table = ...
 
 local database = {
     sourceBuild = "1.60.1.71346",
-    count = 25961,
+    count = 25966,
     rows = {
+        [278446] = "Cloak of the Verdant Conclave",
+        [278488] = "Thaloruun, Crown of the Wild King",
+        [278495] = "King's Covenant",
+        [280208] = "Bracers of the Unmade King",
+        [280209] = "Gloves of Stolen Divinity",
         [18757] = "Diabolic Mantle",
         [25] = "Worn Shortsword",
         [35] = "Bent Staff",

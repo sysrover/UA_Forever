@@ -297,6 +297,8 @@ local tooltip = {
     },
 }
 
+tooltip.item_set_bonus_label = "Набір"
+
 tooltip.format = {
     -- Optional Blizzard_PTRFeedback owns the report type and actual keybind.
     ptr_feedback = function (shortcut)
@@ -306,6 +308,7 @@ tooltip.format = {
         return name .. " (" .. equipped .. "/" .. total .. ")"
     end,
     item_set_bonus = function (count, description)
+        if not count then return tooltip.item_set_bonus_label .. ": " .. description end
         return "(" .. count .. ") Комплект: " .. description
     end,
     dynamic_value_range = function (value)

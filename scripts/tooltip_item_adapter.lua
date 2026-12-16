@@ -269,14 +269,14 @@ local function render_effect(effect, line_type, source)
         or translated .. cooldown
 end
 
-local function cached_line(state, line_index, line_type, source, build)
-    local cached = state.rendered_lines[line_index]
+local function cached_line(cache, line_index, line_type, source, build, ...)
+    local cached = cache[line_index]
     if cached and cached.line_type == line_type
         and (cached.source == source or cached.translated == source) then
         return cached.translated ~= false and cached.translated or nil
     end
-    local translated = build()
-    state.rendered_lines[line_index] = {
+    local translated = build(...)
+    cache[line_index] = {
         line_type = line_type,
         source = source,
         translated = translated or false,
@@ -378,54 +378,27 @@ local function translate_classification(state, source)
     end
 end
 
-local function translate_set_line(state, source, region)
-    if type(source) ~= "string" then return nil end
-    -- Ordinary items do not need the reverse index of every ItemSet. Resolve
-    -- sparse membership only when a header, bonus or actual item-name row can
-    -- belong to a set; metadata-backed sets use their direct ID from the start.
-    if not state.item_set and not state.item_set_checked then
-        local member = source:match("^%s*(.-)%s*$")
-        local candidate = source:match("^.- %(%d+/%d+%)$")
-            or source:match("^%(%d+%) Set: ")
-            or set_member_aliases[member]
-            or type(client_db.get_id_by_english_name) ~= "function"
-            or client_db.get_id_by_english_name(member)
-        if candidate then
-            state.item_set, state.item_set_id = client_db.get_item_set_for_item(state.item_id)
-            state.item_set_checked = true
-        end
-    end
-    local set = state.item_set
-    if type(set) ~= "table" then return nil end
-    local name, equipped, total = source:match("^(.-) %((%d+)/(%d+)%)$")
-    if name == set.name then
-        local translated = catalog.item_set_names[name]
-            or addon_table.use("entries").lookup_name("spell", name)
-            or strings.find_ui_translation(name, region)
-        if translated and translated ~= name then
-            return catalog.format.item_set_name(translated, equipped, total)
-        end
-    end
-    local indent, member = source:match("^(%s*)(.-)%s*$")
-    local aliases = catalog.item_set_member_aliases
-        and catalog.item_set_member_aliases[state.item_set_id]
-    local alias_id = aliases and aliases[member]
-    for _, item_id in ipairs(set.itemIDs or {}) do
-        if member == client_db.get_english_name(item_id) or item_id == alias_id then
-            local translated = client_db.get_name(item_id)
-            return translated and indent .. deps().capitalize(translated) or nil
-        end
-    end
-    local count, body = source:match("^%((%d+)%) Set: (.+)$")
-    if not count then return nil end
+local localized_set_bonus_pattern = "^"
+    .. catalog.item_set_bonus_label:gsub("(%p)", "%%%1") .. ": (.+)$"
+local function read_set_bonus(source)
+    local count, text = source:match("^%((%d+)%) (.+)$")
+    text = text or source
+    return count, text:match("^Set: (.+)$") or text:match(localized_set_bonus_pattern)
+end
+
+local set_bonus_description_kinds = { "spell", "aura" }
+local function render_set_bonus(set, count, body)
+    -- Active bonuses omit the piece count. Their description identifies the
+    -- effect among this set's bonuses, including thresholds the player met.
+    local threshold = tonumber(count)
     local result
     for _, bonus in ipairs(set.bonuses or {}) do
-        if tonumber(bonus.Threshold) == tonumber(count) then
+        if not threshold or tonumber(bonus.Threshold) == threshold then
             local spell_id = tonumber(bonus.SpellID)
             -- Match the actual visible description. Several bonuses can have
             -- the same threshold, so never select only by piece count.
             local translated
-            for _, kind in ipairs({ "spell", "aura" }) do
+            for _, kind in ipairs(set_bonus_description_kinds) do
                 local english, ukrainian
                 if kind == "spell" then
                     english = spell_db.get_english_description(spell_id)
@@ -449,13 +422,72 @@ local function translate_set_line(state, source, region)
     return result and catalog.format.item_set_bonus(count, result) or nil
 end
 
-local function translate_shared_line(state, source, region, recipe_result)
+local function translate_set_line(state, source, region, line_index, count, body)
+    local set = state.item_set
+    if not set and state.item_set_checked then return nil end
+    local name, equipped, total
+    if not body and source:sub(-1) == ")" then
+        name, equipped, total = source:match("^(.-) %((%d+)/(%d+)%)$")
+    end
+    -- Ordinary items do not need the reverse index of every ItemSet. Resolve
+    -- sparse membership only when a header, bonus or actual item-name row can
+    -- belong to a set; metadata-backed sets use their direct ID from the start.
+    if not set then
+        if not body and not name then
+            local member = source:match("^%s*(.-)%s*$")
+            if client_db.get_id_by_english_name
+                and not set_member_aliases[member]
+                and not client_db.get_id_by_english_name(member) then return nil end
+        end
+        set, state.item_set_id = client_db.get_item_set_for_item(state.item_id)
+        state.item_set, state.item_set_checked = set, true
+    end
+    if type(set) ~= "table" then return nil end
+    if body then
+        if line_index < 1 or line_index > deps().max_lines then
+            return render_set_bonus(set, count, body)
+        end
+        if not state.rendered_set_bonuses then state.rendered_set_bonuses = {} end
+        return cached_line(state.rendered_set_bonuses, line_index, nil, source,
+            render_set_bonus, set, count, body)
+    end
+
+    if name and name == set.name then
+        local translated = catalog.item_set_names[name]
+            or addon_table.use("entries").lookup_name("spell", name)
+            or strings.find_ui_translation(name, region)
+        if translated and translated ~= name then
+            return catalog.format.item_set_name(translated, equipped, total)
+        end
+    end
+    local indent, member = source:match("^(%s*)(.-)%s*$")
+    local aliases = catalog.item_set_member_aliases
+        and catalog.item_set_member_aliases[state.item_set_id]
+    local item_id = aliases and aliases[member]
+    if not item_id then
+        if client_db.get_id_by_english_name and not client_db.get_id_by_english_name(member) then
+            return nil
+        end
+        for _, member_id in ipairs(set.itemIDs or {}) do
+            if member == client_db.get_english_name(member_id) then
+                item_id = member_id
+                break
+            end
+        end
+    end
+    local translated = item_id and client_db.get_name(item_id)
+        or client_db.get_set_member_name(state.item_set_id, member)
+    return translated and indent .. deps().capitalize(translated) or nil
+end
+
+local function translate_shared_line(state, source, region, line_index, recipe_result)
     if type(source) ~= "string" then return nil end
     local clean = source:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
-    local translated = translate_set_line(state, clean, region)
+    local count, body = read_set_bonus(clean)
+    local translated = translate_set_line(state, clean, region, line_index, count, body)
     -- A translated label is not a translated bonus. Never let the generic
     -- printf/UI fallbacks claim this row with its English body intact.
-    if clean:match("^%(%d+%) Set: ") then
+    if body then
         return catalog.restore_item_markup(source, translated)
     end
     -- Recipe use lines can repeat ItemSparse.Description instead of the
@@ -578,15 +610,13 @@ local function translate_structured(tooltip, data, state)
                     local effect = state.effects[line_type]
                         and state.effects[line_type][effect_index]
                     if effect and source then
-                        translated = cached_line(state, line_index, line_type,
-                            source, function ()
-                                return render_effect(effect, line_type, source)
-                            end)
+                        translated = cached_line(state.rendered_lines, line_index, line_type,
+                            source, render_effect, effect, line_type, source)
                     end
                     -- Recipe learn lines can lack a translated spell effect.
                     -- Use the shared visible-text templates as a fallback.
                     if not translated and source then
-                        translated = translate_shared_line(state, source, region, recipe_result)
+                        translated = translate_shared_line(state, source, region, line_index, recipe_result)
                         shared_checked = true
                     end
                     slot = "item.effect:" .. tostring(line_type)
@@ -607,7 +637,7 @@ local function translate_structured(tooltip, data, state)
                             and "item.classification:" .. line_index or nil
                     end
                     if not translated and source then
-                        translated = translate_shared_line(state, source, region, recipe_result)
+                        translated = translate_shared_line(state, source, region, line_index, recipe_result)
                         shared_checked = true
                         slot = translated and "item.shared-line:" .. line_index or nil
                     end
@@ -617,7 +647,7 @@ local function translate_structured(tooltip, data, state)
                 -- specialized TooltipData types. The fallback must run after
                 -- every semantic branch, rather than only for type 0.
                 if not translated and not shared_checked and source and line_index > 1 then
-                    translated = translate_shared_line(state, source, region, recipe_result)
+                    translated = translate_shared_line(state, source, region, line_index, recipe_result)
                     slot = translated and "item.shared-line:" .. line_index or slot
                 end
                 if translated and source and region then

@@ -158,6 +158,37 @@ lookup.get_item_set = function (set_id)
     return row(database, set_id)
 end
 
+local member_names_by_set = {}
+if lookup.ready then
+    -- ItemSparse can point alternate item IDs at a set whose ItemSet row
+    -- lists only the base items. Index those names once, off the hover path.
+    for item_id, metadata in pairs(databases.metadata.rows) do
+        local set_id = tonumber(metadata.ItemSet)
+        if set_id and set_id > 0 then
+            local english = lookup.get_english_name(item_id)
+            local translated = lookup.get_name(item_id)
+            if english and translated then
+                local names = member_names_by_set[set_id]
+                if not names then
+                    names = {}
+                    member_names_by_set[set_id] = names
+                end
+                local previous = names[english]
+                if previous == nil then
+                    names[english] = translated
+                elseif previous ~= translated then
+                    names[english] = false
+                end
+            end
+        end
+    end
+end
+
+lookup.get_set_member_name = function (set_id, english_name)
+    local names = member_names_by_set[set_id]
+    return names and names[english_name] or nil
+end
+
 local item_set_id_by_item
 lookup.get_item_set_for_item = function (item_id)
     if type(item_id) ~= "number" then return nil end

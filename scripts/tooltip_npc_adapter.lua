@@ -7,6 +7,8 @@ local runtime = addon_table.use("translation_runtime")
 local utils = addon_table.use("utils")
 local adapter = addon_table.use("tooltip_npc_adapter")
 local dependencies
+local locale = type(_G.GetLocale) == "function" and _G.GetLocale() or "enUS"
+local english_client = locale == "enUS" or locale == "enGB"
 
 adapter.configure = function (value)
     assert(type(value) == "table", "tooltip NPC dependencies are required")
@@ -36,7 +38,8 @@ adapter.add = function (tooltip, id)
     if not options.can_translate("translate_npc", "translate_npc_tooltip") then
         return false
     end
-    tooltip.uaForeverReservedFirst = entry[2] and 3 or 2
+    local expected_subtitle = english_client and entry.subtitle_en
+    tooltip.uaForeverReservedFirst = entry[2] and not expected_subtitle and 3 or 2
     local native_title, title_region = contract.tooltip_line(
         tooltip, "Left", 1)
     local applied = false
@@ -48,7 +51,9 @@ adapter.add = function (tooltip, id)
     if entry[2] then
         local native_subtitle, subtitle_region = contract.tooltip_line(
             tooltip, "Left", 2)
-        if subtitle_region then
+        if subtitle_region and (not expected_subtitle
+            or contract.safe_string(native_subtitle) == expected_subtitle) then
+            tooltip.uaForeverReservedFirst = 3
             applied = contract.set_translation(tooltip, subtitle_region,
                 native_subtitle, utils.cap(entry[2]), "npc.subtitle", nil,
                 "npc-tooltip") or applied
@@ -88,7 +93,8 @@ adapter.refresh_name = function (tooltip)
         contract.begin_tooltip(tooltip, "npc:" .. tostring(id))
         tooltip.uaForeverKind = "npc"
         tooltip.uaForeverID = id
-        tooltip.uaForeverReservedFirst = entry[2] and 3 or 2
+        tooltip.uaForeverReservedFirst = entry[2]
+            and not (english_client and entry.subtitle_en) and 3 or 2
     end
     if tooltip.uaForeverShowOriginal then return false end
     return contract.set_translation(tooltip, region, source, translated,
@@ -102,11 +108,17 @@ adapter.refresh_subtitle = function (tooltip)
     local entry = entries.get_entry("npc", tooltip.uaForeverID)
     if not entry or type(entry[2]) ~= "string" then return false end
     local source, region = contract.tooltip_line(tooltip, "Left", 2)
-    local claim = region and runtime.get(region)
     source = contract.safe_string(source)
-    if not source or not claim or claim.owner ~= "npc-tooltip"
-        or claim.slot ~= "npc.subtitle" or source ~= claim.source then
-        return false
+    if not source or not region then return false end
+    if english_client and entry.subtitle_en then
+        if source ~= entry.subtitle_en then return false end
+        tooltip.uaForeverReservedFirst = 3
+    else
+        local claim = runtime.get(region)
+        if not claim or claim.owner ~= "npc-tooltip"
+            or claim.slot ~= "npc.subtitle" or source ~= claim.source then
+            return false
+        end
     end
     return contract.set_translation(tooltip, region, source,
         utils.cap(entry[2]), "npc.subtitle", nil, "npc-tooltip", nil,

@@ -14,13 +14,13 @@
   "skillLines": 154,
   "spellsWithSkillLines": 7381,
   "itemIDs": 27539,
-  "itemNames": 25961,
+  "itemNames": 25966,
   "itemDescriptions": 4969,
   "itemsWithSpellEffects": 9021,
   "missingItemEffectLinks": 8,
   "itemEffectLinks": 12651,
   "resolvedItemSpellEffects": 12643,
-  "itemNamesUk": 25970,
+  "itemNamesUk": 25975,
   "itemNamesUkMissing": 0,
   "itemNamesNeedTranslation": 0,
   "itemDescriptionsUk": 4969,
@@ -3756,5 +3756,28 @@
       "Verdant Labyrinth"
     ],
     "inGameVerified": false
+  },
+  "build71427TranslationUpdate": {
+    "sourceBuild": "1.60.1.71427",
+    "inventory": "build/forever-client-inventory/71427",
+    "cacheSHA256": "1795ce12f19dfc84d2f3c3afda4c521fd5da1d0e8783912f0d2d35946969889e",
+    "cacheProvenance": "build/forever-client-inventory/71427/cache-snapshot/provenance.json",
+    "translationReview": "build/forever-client-inventory/71427/report.json",
+    "itemNameIDs": [
+      278446,
+      278488,
+      278495,
+      280208,
+      280209
+    ],
+    "spellDescriptionIDs": [
+      11180,
+      19199,
+      21955
+    ],
+    "auraDescriptionIDs": [
+      21955,
+      1306749
+    ]
   }
 }

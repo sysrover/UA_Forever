@@ -803,7 +803,13 @@ entries.find_gossip_translation = function (npc_id, text, is_reply)
 end
 
 entries.get_gossip_text_for_npc_talk = function (npc_id, gossip_text)
-    if not npc_id or type(gossip_text) ~= "string" then
+    if type(gossip_text) ~= "string" then
+        return
+    end
+    if not npc_id then
+        if type(gossip_hashed.find) == "function" then
+            return (gossip_hashed.find(nil, gossip_text, "object_greeting"))
+        end
         return
     end
 

@@ -2,6 +2,9 @@
 local _, addonTable = ...
 
 local rows = {
+    ["BroadcastText:309583"] = { ["broadcastTextID"] = 309583, ["english"] = { [1] = "<You notice a note on the ground, seemingly dropped by the drake when she abandoned her human form. It smells of heavy perfume... and dragonfire.>" }, ["npcs"] = { }, ["priority"] = 2, ["roles"] = { ["greeting"] = true, ["object_greeting"] = true }, ["text"] = "<Ти помічаєш на землі записку. Схоже, дракониця впустила її, коли скинула людську подобу. Від записки сильно пахне парфумами… і драконячим полум’ям.>" },
+    ["BroadcastText:314747"] = { ["broadcastTextID"] = 314747, ["english"] = { [1] = "Finally, a friendly face." }, ["npcs"] = { }, ["priority"] = 2, ["roles"] = { ["greeting"] = true }, ["text"] = "Нарешті хоч одне дружнє обличчя." },
+    ["BroadcastText:314749"] = { ["broadcastTextID"] = 314749, ["english"] = { [1] = "Managed to scavenge some armor and a blade on my way out, just in case I hit any trouble topside.\r\n\r\nI can't thank you enough for saving me. I doubt we'll be seeing each other again, so I hope that the reward I promised you is enough. Just, uh, be careful once you get it. It's valuable, but it can also be trouble.\r\n\r\nJust remember... if anyone asks, Mason Connery is dead." }, ["npcs"] = { }, ["priority"] = 2, ["roles"] = { ["greeting"] = true }, ["text"] = "Дорогою назовні вдалося роздобути обладунок і клинок — про всяк випадок, якщо нагорі будуть неприємності.\n\nНе знаю, як тобі віддячити за порятунок. Навряд чи ми ще побачимося, тож сподіваюся, обіцяної винагороди вистачить. Тільки… поводься з нею обережно. Вона цінна, але може накликати біду.\n\nІ пам’ятай… якщо хтось спитає, Мейсон Коннері мертвий." },
     ["258317:hycs"] = {
         ["english"] = { [1] = "Howdy, <class>!" },
         ["identities"] = { [1] = { ["kind"] = "code", ["value"] = "hycs" } },

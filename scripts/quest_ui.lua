@@ -610,22 +610,34 @@ end
 
 local function translate_quest_greeting()
     local greeting = _G.GreetingText
-    local source = original_value("GetGreetingText") or safe_text(greeting)
-    if greeting then runtime.invalidate(greeting) end
-    if source and options.can_lookup("translate_gossip") then
+    local claim = greeting and runtime.get(greeting)
+    local source = original_value("GetGreetingText")
+    if not source then
+        source = safe_text(greeting)
+        if claim and claim.owner == "quest-greeting" and source == claim.translated then
+            source = claim.source
+        end
+    end
+    if claim and (claim.owner ~= "quest-greeting" or claim.source ~= source) then
+        runtime.invalidate(greeting)
+        claim = nil
+    end
+    if greeting and source and options.can_lookup("translate_gossip") then
         local id_ok, npc_id = pcall(utils.npc_id_from_unit_id, "npc")
         if not id_ok or type(npc_id) ~= "number" then
             id_ok, npc_id = pcall(utils.npc_id_from_unit_id, "questnpc")
         end
-        if id_ok and type(npc_id) == "number" then
-            local translated = entries.get_gossip_text_for_npc_talk(npc_id, source)
-            if safe_string(translated) then
-                runtime.apply(greeting, {
-                    owner = "quest-greeting", slot = "npc:" .. npc_id .. ".greeting",
-                    source = source, translated = translated,
-                    option = "translate_gossip", priority = runtime.PRIORITY.DOMAIN,
-                })
-            end
+        local id = id_ok and type(npc_id) == "number" and npc_id or nil
+        local translated = entries.get_gossip_text_for_npc_talk(id, source)
+        if safe_string(translated) then
+            local slot = id and "npc:" .. id .. ".greeting" or "object.greeting"
+            if claim and claim.slot ~= slot then runtime.invalidate(greeting) end
+            runtime.apply(greeting, {
+                owner = "quest-greeting", slot = slot,
+                source = source, translated = translated,
+                option = "translate_gossip", priority = runtime.PRIORITY.DOMAIN,
+                reapply_cached = true,
+            })
         end
     end
 

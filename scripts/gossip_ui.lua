@@ -143,18 +143,22 @@ local function greeting(frame, source)
     auto_scan.surface_hook("gossip", "GossipGreetingTextMixin.Setup", true, true)
     auto_scan.surface_attempt("gossip", "GossipGreetingTextMixin.Setup")
     local region = frame and frame.GreetingText
+    if not region then return end
+    if not safe_string(source) or not options.can_lookup("translate_gossip") then
+        runtime.invalidate(region)
+        return
+    end
     local id = npc_id()
-    if region then runtime.invalidate(region) end
-    if not region or not id or not safe_string(source)
-        or not options.can_lookup("translate_gossip") then return end
     local translated = entries.get_gossip_text_for_npc_talk(id, source)
-    local applied = apply(region, "npc:" .. id .. ".greeting", source,
+    local slot = id and "npc:" .. id .. ".greeting" or "object.greeting"
+    local applied = apply(region, slot, source,
         translated, nil, "translate_gossip")
+    if not applied then return end
     if type(frame.SetSize) == "function" and type(region.GetHeight) == "function" then
         local ok, height = pcall(region.GetHeight, region)
         if ok and type(height) == "number" then pcall(frame.SetSize, frame, 270, height) end
     end
-    if applied then refresh_gossip_element_layout(frame, region) end
+    refresh_gossip_element_layout(frame, region)
 end
 
 local function option(button, info)

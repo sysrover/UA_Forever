@@ -1,12 +1,13 @@
 local _, addon_table = ...
 
--- Spoken 3.13.2 interface keys. Quest dialogue comes from the UA Forever catalog.
+-- Spoken 3.14.0 interface keys. Quest dialogue comes from the UA Forever catalog.
 addon_table.spoken_locale_uk = {
     checkbox = "Переклад Spoken",
     checkbox_tip = "Український інтерфейс Spoken і субтитри з бази UA Forever. Для оновлення всіх відкритих меню перезавантажте інтерфейс командою /reload.",
     Spoken = {
         DEVELOPER_TOOLTIP = "Інструменти розробника Spoken",
         PLAY = "Відтворити",
+        HELD_BY_GATE = "очікує",
         TRANSCRIPT = "Текст",
         OPT_SHOW_NARRATOR = "Показувати оповідача",
         TRANSCRIPT_EXPAND = "Розгорнути текст",
@@ -171,6 +172,7 @@ addon_table.spoken_locale_uk = {
         STYLE_PREVIEW_HIDE = "Приховати попередній перегляд",
         OPT_LINKS_TITLE = "Посилання",
         OPT_LINKS_WEBSITE = "Вебсайт",
+        OPT_LINKS_DONATE = "Підтримати %s",
         OPT_LINKS_TIP = "Клацніть адресу, щоб виділити її, і натисніть Ctrl+C для копіювання.",
         OPT_PARTS_TITLE = "Що озвучує Spoken",
         OPT_PART_QUESTS = "Завдання",
@@ -241,6 +243,8 @@ addon_table.spoken_locale_uk = {
         OPT_PLAYBACK_TITLE = "Відтворення",
         OPT_WHILE_READING_TITLE = "Під час озвучення",
         OPT_LANGUAGE_TITLE = "Мова",
+        VOICE_NOT_LISTED_FMT = "Голос %1$s установлено, але його немає у вашому списку голосів. Додайте його в розділі «%2$s» у налаштуваннях Spoken.",
+        CONTENT_NEEDS_UPDATE = "Для «%s» потрібна новіша версія Spoken. Оновіть Spoken, щоб користуватися цим вмістом.",
         OPT_VOICES = "Порядок голосів",
         OPT_VOICES_TIP = "Репліку відтворює перший голос у списку, для якого вона доступна.",
         OPT_VOICE_ADD = "Додати голос",

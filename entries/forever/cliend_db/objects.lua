@@ -2,6 +2,7 @@
 local _, addonTable = ...
 
 addonTable.object_ids = {
+    [630604] = { [1] = "Напахчена записка", ["en"] = "Perfumed Note" },
     [668515] = { [1] = "Дипломатична торба", ["en"] = "Diplomatic Satchel" },
     [660624] = { [1] = "Око Стужевія", ["en"] = "The Coldbringer's Eye" },
     [52] = { [1] = "Занепад Ґурубаші", ["en"] = "Fall of Gurubashi" },
@@ -4971,6 +4972,7 @@ addonTable.object_ids = {
 }
 
 addonTable.object = {
+    ["Perfumed Note"] = "Напахчена записка",
     ["Lost Gryphon Egg"] = "Загублене яйце грифона",
     ["Marsh Gas Vent"] = "Вихід болотного газу",
     ["Rog'mar Supply Crate"] = "Ящик припасів Роґ'мара",
