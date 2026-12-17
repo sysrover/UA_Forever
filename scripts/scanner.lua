@@ -268,6 +268,8 @@ local function collect_quest_log_ids()
     local get_text = translation.original["GetQuestLogQuestText"] or _G.GetQuestLogQuestText
     local get_objectives = translation.original["C_QuestLog.GetQuestObjectives"]
         or (C_QuestLog and C_QuestLog.GetQuestObjectives)
+    local get_completion = options.account and options.account.auto_scan_content == true
+        and (translation.original["GetQuestLogCompletionText"] or _G.GetQuestLogCompletionText)
     if type(get_count) ~= "function" or type(get_info) ~= "function" then return 0 end
 
     local ok, count = pcall(get_count)
@@ -306,6 +308,16 @@ local function collect_quest_log_ids()
                     fields.objective = safe_string(objective)
                 end
             end
+            -- The native QuestComplete line uses a log index, independently
+            -- of the regular objective list. Read it only during this scan.
+            local completion
+            if type(get_completion) == "function" then
+                local read_ok, text = pcall(get_completion, index)
+                if read_ok and not note_unsafe("quest-completion-log", text) then
+                    completion = safe_string(text)
+                    if completion == fields.objective then completion = nil end
+                end
+            end
             if type(get_objectives) == "function" then
                 local objectives_ok, objectives = pcall(get_objectives, quest_id)
                 if objectives_ok and not is_secret(objectives)
@@ -321,11 +333,15 @@ local function collect_quest_log_ids()
                                 task = nil
                             end
                             task = task_ok and safe_string(task) or nil
-                            if task then fields.tasks[#fields.tasks + 1] = task end
+                            if task then
+                                fields.tasks[#fields.tasks + 1] = task
+                                if task == completion then completion = nil end
+                            end
                         end
                     end
                 end
             end
+            fields.completionLog = completion
             dev_log.record_quest_text(quest_id, fields)
             local missing_fields = {}
             local scan_fields = { title = title }
@@ -344,6 +360,13 @@ local function collect_quest_log_ids()
                     entries.translate_quest_objective_task, task, quest_id,
                     fields.objective)
                 missing_fields[key] = not ok_task or translated_task == task
+            end
+            if completion then
+                -- Real objectives are numbered from 1. Keep the turn-in text
+                -- stable when their count changes. record_quest resolves tasks
+                -- against the current catalog before saving missing text.
+                scan_fields.task0 = completion
+                missing_fields.task0 = true
             end
             auto_scan.record_quest(quest_id, scan_fields, missing_fields)
             found = found + 1
