@@ -2,8 +2,32 @@
 local _, addonTable = ...
 
 local quest_alliance = {
-    [100360] = { [1] = "Вас найнято!", [2] = "Знаєш, останнім часом ми трохи відстали від графіка. Нам стала б у пригоді допомога, щоб надолужити згаяне. Зазвичай ми платимо за кожну доставку, та, гадаю, можемо трохи доплатити тому, хто візьме на себе цю біганину.\n\nЯкщо ти виконаєш іще кілька доставок, це нам неабияк допоможе. Я подбаю, щоб твій внесок відзначили як слід.", [3] = "Здійсніть 3 поставки, доставивши повні ящики Марсі Бейкер у Трикутті в Багрянокряжових горах.", ["en"] = "You're Hired!", ["source"] = { [2] = "You know, we have fallen a bit behind schedule as of late and could use some focused assistance to get back on track. Normally we only pay per delivery, but I think we can afford to spare a bit of extra currency to someone who can put in the leg work.\r\n\r\nIf you could round off a few more deliveries, that would be a tremendous help. I'll make sure you are properly recognized for your contributions, too.", [3] = "Complete 3 shipments by delivering stocked crates to Marcy Baker at Three Corners in Redridge Mountains." }, ["tasks"] = { ["Waylaid Crates delivered"] = "Перехоплені скрині доставлено" } },
-    [100362] = { [1] = "Особливі доставки", [3] = "Виконайте 3 замовлення майстра для клієнтів у різних куточках світу, а тоді поверніться до Марсі Бейкер у Трикуття в Багрянокряжових горах.", ["en"] = "Special Deliveries", ["source"] = { [3] = "Fulfill 3 Craftsman's Writs for customers across the world, then return to Marcy Baker at Three Corners in Redridge Mountains." } },
+    [100360] = {
+        [1] = "Вас найнято!",
+        [2] = "Знаєш, останнім часом ми трохи відстали від графіка. Нам стала б у пригоді допомога, щоб надолужити згаяне. Зазвичай ми платимо за кожну доставку, та, гадаю, можемо трохи доплатити тому, хто візьме на себе цю біганину.\n\nЯкщо ти виконаєш іще кілька доставок, це нам неабияк допоможе. Я подбаю, щоб твій внесок відзначили як слід.",
+        [3] = "Здійсніть 3 поставки, доставивши повні ящики Марсі Бейкер у Трикутті в Багрянокряжових горах.",
+        [4] = "Рада знову тебе бачити, {ім'я:к}.",
+        [5] = "О, так! Я мало не забула виплатити тобі премію. Вибач, день видався напружений.\n\nЯ занотувала, що після обліку цих поставок маю поговорити з Елейн, щоб твій внесок відзначили як слід.\n\nДякую, {ім'я:к}.",
+        ["en"] = "You're Hired!",
+        ["source"] = {
+            [2] = "You know, we have fallen a bit behind schedule as of late and could use some focused assistance to get back on track. Normally we only pay per delivery, but I think we can afford to spare a bit of extra currency to someone who can put in the leg work.\r\n\r\nIf you could round off a few more deliveries, that would be a tremendous help. I'll make sure you are properly recognized for your contributions, too.",
+            [3] = "Complete 3 shipments by delivering stocked crates to Marcy Baker at Three Corners in Redridge Mountains.",
+        },
+        ["tasks"] = { ["Waylaid Crates delivered"] = "Перехоплені скрині доставлено" },
+    },
+    [100362] = {
+        [1] = "Особливі доставки",
+        [2] = "Бачу, ти охоче допомагаєш. А як щодо виконання замовлень майстра? Уміти виготовляти потрібні речі самотужки не обов’язково. Дістань їх у будь-який спосіб, переконайся, що вони належної якості, й віднеси замовникам. Може, ти вже {стать:помітив:помітила}, що одне замовлення я щойно тобі підкинула.\n\nЗа доставку замовникам, на відміну від доставок до нас, зазвичай платять золотом. Ми все одно обліковуємо цю роботу. Вона допоможе заслужити повагу в нашому скромному торговельному товаристві.",
+        [3] = "Виконайте 3 замовлення майстра для клієнтів у різних куточках світу, а тоді поверніться до Марсі Бейкер у Трикуття в Багрянокряжових горах.",
+        [4] = "Рада знову тебе бачити.",
+        [5] = "Чудова робота, як завжди, {ім'я:к}! Завдяки твоїй допомозі ми, здається, майже надолужили відставання від графіка.\n\nЕлейн заходила до мене перед твоїм приходом і відклала для тебе ще одну виплату. Вона дуже хвалила твою допомогу тутешнім людям. Гадаю, наші майстри й майстрині охоче попрацюють із тобою над майбутніми проєктами.\n\nА якщо захочеш і далі працювати з нами, роботи в нас завжди вдосталь.",
+        ["en"] = "Special Deliveries",
+        ["source"] = {
+            [2] = "Since you have been eager to help, have you considered fulfilling crafting orders? You do not necessarily need to know how to craft the items yourself, just procure them somehow, ensure they are of a reasonable quality, and deliver them to the customer. You may have noticed I slipped you one a moment ago.\r\n\r\nUnlike the deliveries to us, customers typically pay in gold. This work is nonetheless documented and serve as a great way to build esteem among our humble trade group.",
+            [3] = "Fulfill 3 Craftsman's Writs for customers across the world, then return to Marcy Baker at Three Corners in Redridge Mountains.",
+        },
+        ["tasks"] = { ["Craftsman's Writs fulfilled"] = "Замовлення майстра виконано" },
+    },
     [97448] = { [1] = "Гідна винагорода", [3] = "Принесіть ремінь стихій і рукавиці стихій Деліані в Залізогарті.", ["en"] = "Just Compensation", ["source"] = { [3] = "Bring a Cord of the Elements and a set of Gauntlets of the Elements to Deliana in Ironforge." }, ["tasks"] = { ["Cord of Elements"] = "ремінь стихій", ["Gauntlets of Elements"] = "рукавиці стихій" } },
     [97449] = { [1] = "Прощальні слова Антіона", [3] = "Поверніться до Деліани в Залізогарт, маючи чоботи стихій, кілт стихій і напліччя стихій.", ["en"] = "Anthion's Parting Words", ["source"] = { [3] = "Return to Deliana in Ironforge with a set of Boots of Elements, Kilt of Elements and Pauldrons of Elements." }, ["tasks"] = { ["Boots of Elements"] = "чоботи стихій", ["Kilt of Elements"] = "кілт стихій", ["Pauldrons of Elements"] = "напліччя стихій" } },
     [97450] = { [1] = "Найкраще — наостанок", [2] = "Неймовірна історія, {ім'я:к}! Дякую тобі від себе й від усіх, кого це стосувалося. Може, тепер я нарешті зможу спати спокійно.\n\nА щодо винагороди, гадаю, у мене знайдеться дещо тобі до вподоби.", [3] = "Віддайте Деліані койф стихій і жилет стихій.", ["en"] = "Saving the Best for Last", ["source"] = { [3] = "Give Deliana your Coif of Elements and Vest of Elements." }, ["tasks"] = { ["Coif of Elements"] = "койф стихій", ["Vest of Elements"] = "жилет стихій" } },
@@ -1676,8 +1700,30 @@ local quest_alliance = {
 addonTable.quest_alliance = quest_alliance
 
 local quest_horde = {
-    [100361] = { [1] = "Вас найнято!", [2] = "Знаєш, останнім часом ми трохи відстали від графіка. Нам стала б у пригоді допомога, щоб надолужити згаяне. Зазвичай ми платимо за кожну доставку, та, гадаю, можемо трохи доплатити тому, хто візьме на себе цю біганину.\n\nЯкщо ти виконаєш іще кілька доставок, це нам неабияк допоможе. Я подбаю, щоб твій внесок відзначили як слід.", [3] = "Здійсніть $1oa поставки, доставивши повні ящики Докімі в торговельний осередок «Постачання й логістика Дуротару» біля Перехрестя у Степах.", ["en"] = "You're Hired!", ["source"] = { [2] = "You know, we have fallen a bit behind schedule as of late and could use some focused assistance to get back on track. Normally we only pay per delivery, but I think we can afford to spare a bit of extra currency to someone who can put in the leg work.\r\n\r\nIf you could round off a few more deliveries, that would be a tremendous help. I'll make sure you are properly recognized for your contributions, too.", [3] = "Complete $1oa shipments by delivering stocked crates to Dokimi at the Durotar Supply and Logistics trade hub near the Crossroads in the Barrens." } },
-    [100363] = { [1] = "Особливі доставки", [2] = "Бачу, ти охоче допомагаєш. А як щодо виконання замовлень майстра? Уміти виготовляти потрібні речі самотужки не обов’язково. Дістань їх у будь-який спосіб, переконайся, що вони належної якості, й віднеси замовникам. Може, ти вже {стать:помітив:помітила}, що одне замовлення я щойно тобі підкинув.\n\nЗа доставку замовникам, на відміну від доставок до нас, зазвичай платять золотом. Ми все одно обліковуємо цю роботу. Вона допоможе заслужити повагу в нашому скромному торговельному товаристві.", [3] = "Виконайте $1oa замовлення майстра для клієнтів у різних куточках світу, а тоді поверніться до Докімі в торговельний осередок «Постачання й логістика Дуротару» біля Перехрестя у Степах.", ["en"] = "Special Deliveries", ["source"] = { [2] = "Since you have been eager to help, have you considered fulfilling crafting orders? You do not necessarily need to know how to craft the items yourself, just procure them somehow, ensure they are of a reasonable quality, and deliver them to the customer. You may have noticed I slipped you one a moment ago.\r\n\r\nUnlike the deliveries to us, customers typically pay in gold. This work is nonetheless documented and serve as a great way to build esteem among our humble trade group.", [3] = "Fulfill $1oa Craftsman's Writs for customers across the world, then return to Dokimi at the Durotar Supply and Logistics trade hub near the Crossroads in the Barrens." } },
+    [100361] = {
+        [1] = "Вас найнято!",
+        [2] = "Знаєш, останнім часом ми трохи відстали від графіка. Нам стала б у пригоді допомога, щоб надолужити згаяне. Зазвичай ми платимо за кожну доставку, та, гадаю, можемо трохи доплатити тому, хто візьме на себе цю біганину.\n\nЯкщо ти виконаєш іще кілька доставок, це нам неабияк допоможе. Я подбаю, щоб твій внесок відзначили як слід.",
+        [3] = "Здійсніть $1oa поставки, доставивши повні ящики Докімі в торговельний осередок «Постачання й логістика Дуротару» біля Перехрестя у Степах.",
+        [5] = "О, так! Я мало не забув виплатити тобі премію. Вибач, день видався довгим.\n\nЯ занотував, що після обліку цих поставок маю поговорити з Джорною, щоб твій внесок відзначили як слід.\n\nДякую, {ім'я:к}.",
+        ["en"] = "You're Hired!",
+        ["source"] = {
+            [2] = "You know, we have fallen a bit behind schedule as of late and could use some focused assistance to get back on track. Normally we only pay per delivery, but I think we can afford to spare a bit of extra currency to someone who can put in the leg work.\r\n\r\nIf you could round off a few more deliveries, that would be a tremendous help. I'll make sure you are properly recognized for your contributions, too.",
+            [3] = "Complete $1oa shipments by delivering stocked crates to Dokimi at the Durotar Supply and Logistics trade hub near the Crossroads in the Barrens.",
+        },
+        ["tasks"] = { ["Waylaid Crates delivered"] = "Перехоплені скрині доставлено" },
+    },
+    [100363] = {
+        [1] = "Особливі доставки",
+        [2] = "Бачу, ти охоче допомагаєш. А як щодо виконання замовлень майстра? Уміти виготовляти потрібні речі самотужки не обов’язково. Дістань їх у будь-який спосіб, переконайся, що вони належної якості, й віднеси замовникам. Може, ти вже {стать:помітив:помітила}, що одне замовлення я щойно тобі підкинув.\n\nЗа доставку замовникам, на відміну від доставок до нас, зазвичай платять золотом. Ми все одно обліковуємо цю роботу. Вона допоможе заслужити повагу в нашому скромному торговельному товаристві.",
+        [3] = "Виконайте $1oa замовлення майстра для клієнтів у різних куточках світу, а тоді поверніться до Докімі в торговельний осередок «Постачання й логістика Дуротару» біля Перехрестя у Степах.",
+        [5] = "Чудова робота, як завжди, {ім'я:к}! Завдяки твоїй допомозі ми, здається, знову вкладаємося в графік.\n\nДжорна заходила до мене перед твоїм приходом і відклала для тебе ще одну виплату. Вона дуже хвалила твій внесок. Наші майстри й майстрині охоче допоможуть тобі з майбутніми проєктами.\n\nА якщо захочеш і далі працювати з нами, роботи в нас завжди вдосталь.",
+        ["en"] = "Special Deliveries",
+        ["source"] = {
+            [2] = "Since you have been eager to help, have you considered fulfilling crafting orders? You do not necessarily need to know how to craft the items yourself, just procure them somehow, ensure they are of a reasonable quality, and deliver them to the customer. You may have noticed I slipped you one a moment ago.\r\n\r\nUnlike the deliveries to us, customers typically pay in gold. This work is nonetheless documented and serve as a great way to build esteem among our humble trade group.",
+            [3] = "Fulfill $1oa Craftsman's Writs for customers across the world, then return to Dokimi at the Durotar Supply and Logistics trade hub near the Crossroads in the Barrens.",
+        },
+        ["tasks"] = { ["Craftsman's Writs fulfilled"] = "Замовлення майстра виконано" },
+    },
     [97413] = { [1] = "Прощальні слова Антіона", [3] = "Поверніться до Моквара в Орґріммар зі світлокованими чоботами, світлокованими поножами та світлокованими наплічниками.", ["en"] = "Anthion's Parting Words", ["source"] = { [3] = "Return to Mokvar in Orgrimmar with a set of Lightforge Boots, Lightforge Legplates and Lightforge Spaulders." } },
     [98892] = { [1] = "Конфлікт на островах Темного Списа", ["en"] = "Conflict at Darkspear Islands" },
     [98894] = { [1] = "Конфлікт на островах Темного Списа", ["en"] = "Conflict at Darkspear Islands" },
