@@ -946,6 +946,11 @@ entries.get_chat_text = function (npc_name, chat_text, message)
     return nil, nil, cached.code
 end
 
+local reputation_standings = {
+    Hated = true, Hostile = true, Unfriendly = true, Neutral = true,
+    Friendly = true, Honored = true, Revered = true, Exalted = true,
+}
+
 entries.translate_quest_objective_task = function (text, quest_id, objective_source)
     -- Camelot's quest tracker gets its visible objective strings from the
     -- legacy GetQuestLogLeaderBoard API. Keep the live C_QuestLog objective
@@ -997,11 +1002,21 @@ entries.translate_quest_objective_task = function (text, quest_id, objective_sou
             objective_text, quest_id, objective_source))
     end
 
-    -- QUEST_FACTION_NEEDED uses %s for both progress values. They can be
-    -- formatted numbers rather than plain %d, so identify the objective by
-    -- its translation and retain the entire client-supplied progress prefix.
+    -- QUEST_FACTION_NEEDED uses %s for both standings or formatted numbers.
     local faction_prefix, faction_tail = text:match("^(.+%s+/%s+)(.+)$")
     if faction_prefix then
+        local current, separator = faction_prefix:match("^(%S+)(%s+/%s+)$")
+        local ui = addon_table.forever_ui
+        if ui and reputation_standings[current] then
+            local required, spacing, faction = faction_tail:match("^(%S+)(%s+)(.+)$")
+            if reputation_standings[required] then
+                local name = entries.translate_quest_objective_task(faction, quest_id, objective_source)
+                return finish((ui[current] or current) .. separator
+                    .. (ui[required] or required) .. spacing .. name)
+            end
+        end
+
+        -- Keep the native counter intact when only the objective can be translated.
         local start_at = 1
         for _ = 1, 20 do
             local first, last = faction_tail:find("%s+", start_at)
