@@ -8732,6 +8732,8 @@ addonTable.object = {
     ["Windwell Vortex"] = "Вихор вітроколодязя",
     ["Zephras Tornado"] = "Смерч Зефрасу",
     ["Zephyrseed Cone"] = "Шишка вітронасінника",
+    ["Grudgekeeper"] = "Хранитель кривд",
+    ["Unholy Conduit"] = "Нечестивий провідник",
 }
 
 addonTable.translate_object_name = function (name)

@@ -8,6 +8,7 @@ local function create_lookup(database_key, scope_value, lookup, chat_mode)
 lookup = lookup or {}
 local index, anchors, identities, source_templates, actor_key
 local scoped_rows, compiled_rows, prepared_scopes, indexed_database, indexed_rows, indexed_version, indexed_schema
+local reusable_sources
 local max_captures = 24
 lookup.version = 1
 
@@ -228,7 +229,38 @@ local function scoped_bucket(target, scope, key)
     return scoped and scoped[key] or nil
 end
 
-local function rebuild()
+local function reply_key(text)
+    return (text:gsub("[.!]$", ""):gsub("^i'd like ", "i would like "))
+end
+
+local function register_reusable_source(role, source, entry)
+    local bucket = reusable_sources[role]
+    local previous = bucket[source]
+    if previous == nil then
+        bucket[source] = entry
+    elseif previous and previous.row.text ~= entry.row.text then
+        -- Keep conflicting wording scoped to its original speakers.
+        bucket[source] = false
+    end
+end
+
+local function register_reusable_entry(entry)
+    local row = entry.row
+    local roles, text = row.roles, row.text
+    if not roles or not (roles.greeting or roles.reply) or type(row.english) ~= "table"
+        or type(text) ~= "string" or text == "" or text:find("[$<>{}|]") then return end
+    for _, source in ipairs(row.english) do
+        if type(source) == "string" and source ~= "" and not source:find("[$<>{}|]") then
+            if roles.greeting then register_reusable_source("greeting", source, entry) end
+            if roles.reply then
+                local key = reply_key(canonical(source))
+                if key ~= "" then register_reusable_source("reply", key, entry) end
+            end
+        end
+    end
+end
+
+local function rebuild(database_changed)
     index, anchors, identities, source_templates = {}, {}, {}, {}
     scoped_rows, compiled_rows, prepared_scopes = {}, {}, {}
     lookup.record_count = 0
@@ -237,6 +269,9 @@ local function rebuild()
     indexed_rows = type(database) == "table" and database.rows or nil
     indexed_version = type(database) == "table" and database.version or nil
     indexed_schema = lookup.version
+    -- Literal matches are independent of the current player and NPC.
+    local rebuild_reusable = not chat_mode and database_changed
+    if rebuild_reusable then reusable_sources = { greeting = {}, reply = {} } end
     if type(database) ~= "table" or database.version ~= lookup.version then return end
     -- Partition raw rows once. Compiling every NPC's patterns in a chat event
     -- can exhaust the game's execution budget before the message is displayed.
@@ -244,13 +279,15 @@ local function rebuild()
     local function register_row(id, row)
         if type(row) ~= "table" or registered[row] then return end
         registered[row] = true
+        local entry = { id = id, row = row }
+        if rebuild_reusable then register_reusable_entry(entry) end
         local scopes = row.npcs or {}
         if #scopes == 0 then scopes = { common_scope } end
         local added = {}
         for _, scope in ipairs(scopes) do
             if not added[scope] then
                 scoped_rows[scope] = scoped_rows[scope] or {}
-                table.insert(scoped_rows[scope], { id = id, row = row })
+                table.insert(scoped_rows[scope], entry)
                 added[scope] = true
             end
         end
@@ -395,9 +432,10 @@ lookup.prepare = function(npc_id, actor)
     local database = addon_table[database_key]
     local rows = type(database) == "table" and database.rows or nil
     local version = type(database) == "table" and database.version or nil
-    if not index or actor_key ~= key or indexed_database ~= database
-        or indexed_rows ~= rows or indexed_version ~= version or indexed_schema ~= lookup.version then
-        rebuild()
+    local database_changed = indexed_database ~= database or indexed_rows ~= rows
+        or indexed_version ~= version or indexed_schema ~= lookup.version
+    if database_changed or actor_key ~= key then
+        rebuild(database_changed)
         actor_key = key
     end
     prepare_scope(actor, common_scope)
@@ -469,6 +507,11 @@ lookup.find = function(npc_id, source, role, raw_translation, actor)
     local identified, identified_id = find_identity(npc_id, source, role, actor, raw_translation)
     if identified then return identified, identified_id end
     if ambiguous then return nil end
+    if not best and not raw_translation and reusable_sources and type(scope) == "number" and scope > 0 then
+        local bucket = reusable_sources[role]
+        local reusable = bucket and bucket[role == "reply" and reply_key(rendered_source) or source]
+        if reusable and reusable.row.text ~= source then return reusable.row.text, reusable.id end
+    end
     return best, best_id
 end
 

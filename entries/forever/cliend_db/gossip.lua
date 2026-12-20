@@ -6556,6 +6556,20 @@ local rows = {
     [596344326] = { ["english"] = {  }, ["identities"] = { [1] = { ["kind"] = "code", ["value"] = "hoteiegtteftlstsseofsdid" } }, ["npcs"] = { [1] = 256734 }, ["priority"] = 1, ["roles"] = { ["box"] = true, ["greeting"] = true, ["reply"] = true }, ["source_status"] = "missing", ["text"] = "Вітаю! У мене найкраща шкіра по цей бік Штормовію. Цікавить?" },
     [596497898] = { ["english"] = { [1] = "I can not train you, <class>." }, ["identities"] = { [1] = { ["kind"] = "hash", ["value"] = 596497898 }, [2] = { ["kind"] = "code", ["value"] = "cnnttnyu.." } }, ["npcs"] = {  }, ["priority"] = 1, ["roles"] = { ["box"] = true, ["greeting"] = true, ["reply"] = true }, ["source_status"] = "verified_comment", ["text"] = "Я не можу навчати тебе, {клас:к}." },
     [597529742] = { ["english"] = { [1] = "Ah, I am afraid you and I have no business at this time.\r\n\r\nIf you end up fulfilling some contracts with the trade authority, then perhaps we will have something to discuss later." }, ["npcs"] = { [1] = 256742 }, ["priority"] = 3, ["roles"] = { ["box"] = true, ["greeting"] = true, ["reply"] = true }, ["text"] = "Ах, боюся, наразі нам із тобою немає про що говорити.\r\n\r\nЯкщо виконаєш кілька контрактів для торгового управління, можливо, згодом нам буде що обговорити." },
+    ["256742:offer:greeting"] = {
+        ["english"] = { [1] = "Well, hello! You must be $n, yes? I could not help but overhear your name mentioned a few times recently. I'm glad to have an opportunity to speak with you.\n\nBy now, I am sure you are well acquainted with the trade authority's processes. I am sure it has also crossed your mind that their interpretation of compensation leaves a lot to be desired.\n\nI am certainly not someone who would advocate for drastic measures, but I do believe I can assist in tipping the scales in your favor. Just enough to alleviate some of the frustration you may have been feeling.\n\nInterested?" },
+        ["npcs"] = { [1] = 256742 },
+        ["priority"] = 3,
+        ["roles"] = { ["greeting"] = true },
+        ["text"] = "Ну, вітаю! Тебе звати $n, так? Останнім часом я не раз чула, як тебе згадували. Рада, що випала нагода з тобою поговорити.\n\nПевна, ти вже добре знаєш порядки торгового управління. І, мабуть, тобі теж спадало на думку, що їхнє уявлення про належну винагороду залишає бажати кращого.\n\nЯ, звісно, не прихильниця радикальних заходів, але, гадаю, можу допомогти схилити шальки терезів на твій бік. Рівно настільки, щоб тобі було бодай трохи менш прикро.\n\nЦікавить?",
+    },
+    ["256742:offer:reply"] = {
+        ["english"] = { [1] = "What are you offering?" },
+        ["npcs"] = { [1] = 256742 },
+        ["priority"] = 3,
+        ["roles"] = { ["reply"] = true },
+        ["text"] = "Що ти пропонуєш?",
+    },
     [597826115] = { ["english"] = { [1] = "Ah - oddities and rarities. We specialize in Azeroth's more unique items for the discerning adventurer.$B$BSince you're speaking with me, you must already have an idea of what you're looking for." }, ["npcs"] = {  }, ["roles"] = { ["greeting"] = true }, ["text"] = "А, дивовижі й рідкісні речі. Ми спеціалізуємося на найнезвичайніших товарах Азероту для вибагливих шукачів пригод.$B$BЯкщо вже говориш зі мною, певно, знаєш, що шукаєш." },
     [598074520] = { ["english"] = { [1] = "There you are!" }, ["npcs"] = {  }, ["roles"] = { ["greeting"] = true }, ["text"] = "Ось ти де!" },
     [598285671] = { ["english"] = { [1] = "What is this plan?" }, ["npcs"] = { [1] = 11286 }, ["roles"] = { ["reply"] = true }, ["text"] = "Що це за план?" },
@@ -7295,8 +7309,15 @@ local rows = {
     ["priority"] = 3,
     ["roles"] = { ["greeting"] = true, ["reply"] = true, ["box"] = true },
 },
+    ["8679:spare-parts:greeting"] = {
+        ["english"] = { [1] = "Howdy, hey! Welcome to our little home away from home. If you're in need of some spare parts, I've got some to sell!" },
+        ["npcs"] = { [1] = 8679 },
+        ["priority"] = 3,
+        ["roles"] = { ["greeting"] = true },
+        ["text"] = "О, привіт! Ласкаво просимо до нашої маленької домівки далеко від рідних країв. Якщо тобі потрібні запасні деталі, маю дещо на продаж!",
+    },
     [2910225511] = {
-    ["english"] = { [1] = "I would like to see your wares." },
+    ["english"] = { [1] = "I would like to see your wares.", [2] = "Show me your wares!", [3] = "May I see your wares?", [4] = "Can I see your wares?" },
     ["text"] = "Я хотів би поглянути на ваші товари.",
     ["npcs"] = { [1] = 3955 },
     ["priority"] = 3,
@@ -8432,6 +8453,13 @@ local rows = {
     ["BroadcastText:329655"] = { ["broadcastTextID"] = 329655, ["english"] = { [1] = "The great ursine spirit Ala'ro makes his lair to the south, on the snow-touched peak of the mountain. He is ferocious and willful. The Wild King would have to be powerful indeed to overpower him. I only pray that he has been able to resist the Wild King thus far." }, ["npcs"] = {  }, ["priority"] = 2, ["roles"] = { ["box"] = true, ["greeting"] = true, ["reply"] = true }, ["text"] = "Великий ведмежий дух Ала'ро влаштував лігво на півдні, на засніженій вершині гори. Він лютий і норовливий. Дикий Король мав би бути справді могутнім, щоб його здолати. Молюся лише, щоб Ала'ро й досі міг йому протистояти." },
     ["BroadcastText:329656"] = { ["broadcastTextID"] = 329656, ["english"] = { [1] = "Gharalis is the most cunning of us. His domain can be found to the north of here, in the great subterranean grotto known as the Undergrove. If any could avoid the grasp of the Wild God and his servants, its this crafty crocolisk demigod." }, ["npcs"] = {  }, ["priority"] = 2, ["roles"] = { ["box"] = true, ["greeting"] = true, ["reply"] = true }, ["text"] = "Ґараліс — найхитріший із нас. Його володіння на півночі, у величезному підземному гроті, відомому як Підгай. Якщо хтось і здатен вислизнути з лап Дикого Бога та його слуг, то це цей хитрий кроколіск-напівбог." },
     ["BroadcastText:329658"] = { ["broadcastTextID"] = 329658, ["english"] = { [1] = "Lastly, to the east lies the Verdant Labyrinth where Stormwraith makes his lair. The great hippogryph patron is the storm incarnate, and his strength rivals all but the most ancient and powerful of the Wild Gods. If the Wild King can bring him to heel, he would wield a truly terrifying power indeed.\r\n\r\nWe must hope, underwing, that we are not too late to stop that from happening." }, ["npcs"] = {  }, ["priority"] = 2, ["roles"] = { ["box"] = true, ["greeting"] = true, ["reply"] = true }, ["text"] = "Нарешті, на сході лежить Зелений лабіринт, де влаштував лігво Буревійний привид. Великий покровитель гіпогрифів — уособлення бурі. Його сила поступається хіба силі найдревніших і наймогутніших Диких Богів. Якщо Дикий Король змусить його скоритися, він здобуде воістину жахливу могутність.\n\nТреба сподіватися, підкриле, що ми ще встигнемо цьому завадити." },
+    ["11185:ifyundayegssiegtyucd"] = { ["english"] = { [1] = "If you need any engineering supplies, I've got you covered." }, ["npcs"] = { [1] = 11185 }, ["priority"] = 3, ["roles"] = { ["greeting"] = true }, ["text"] = "Треба інженерних припасів? У мене все є." },
+    ["256831:teorcswltyudtobeflbtosdtltfhmtgotowe"] = { ["english"] = { [1] = "The other cages? Well, they used to be full. But ogres don't let fresh meat go to waste." }, ["npcs"] = { [1] = 256831 }, ["priority"] = 3, ["roles"] = { ["greeting"] = true }, ["text"] = "Інші клітки? Ну, раніше й вони були повні. Та в огрів свіже м’ясо не пропадає." },
+    ["258023:ifyuwtsgdertyusdmetodoit"] = { ["english"] = { [1] = "If you want something done right, you send me to do it." }, ["npcs"] = { [1] = 258023 }, ["priority"] = 3, ["roles"] = { ["greeting"] = true }, ["text"] = "Якщо хочеш, щоб роботу зробили як слід, доручи її мені." },
+    ["259962:pegbayoncryaleilceteyrorinsc"] = { ["english"] = { [1] = "Please, grab any open chair ya like. I'll come take your order in a sec." }, ["npcs"] = { [1] = 259962 }, ["priority"] = 3, ["roles"] = { ["greeting"] = true }, ["text"] = "Сідай, де вільно. Зараз підійду прийняти замовлення." },
+    ["2687:haddyuhnonorlehybyceorhsornefysdfrbdtslecgintejeinaycemeyfathebtdontthmytsusyuidtobytm"] = { ["english"] = { [1] = "Hiya! Did you happen on our little hideaway by chance or has our name finally spread far beyond this little clearing in the jungle? In any case, make yourself at home but DO NOT TOUCH my tools unless you intend to buy them." }, ["npcs"] = { [1] = 2687 }, ["priority"] = 3, ["roles"] = { ["greeting"] = true }, ["text"] = "Привіт! Ти випадково {стать:натрапив:натрапила} на наш сховок чи чутка про нас нарешті пішла далі за цю маленьку галявину в джунглях? Хай там як, почувайся як удома, але НЕ ЧІПАЙ моїх інструментів, якщо не збираєшся їх купувати." },
+    ["5111:azpn"] = { ["english"] = { [1] = "Alcaz Prison" }, ["npcs"] = { [1] = 5111 }, ["priority"] = 3, ["roles"] = { ["reply"] = true }, ["text"] = "В’язниця Альказ" },
+    ["5111:oftectofdwmhisslidttssasmesepnfrteaswt"] = { ["english"] = { [1] = "Off the coast of Dustwallow Marsh is a small island that serves as a more secure prison for the Alliance's worst." }, ["npcs"] = { [1] = 5111 }, ["priority"] = 3, ["roles"] = { ["greeting"] = true }, ["text"] = "Біля узбережжя Бруднолипкої трясовини є невеликий острів. Там Альянс тримає своїх найнебезпечніших злочинців у в’язниці посиленої охорони." },
 }
 addonTable.gossip_hashed = { ["version"] = 1 }
 addonTable.gossip_hashed.rows = rows
