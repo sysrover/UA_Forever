@@ -46,6 +46,7 @@ addonTable.zone = {
     ["Aku'mai's Lair"] = "лігво Аку'май",
     ["Alabaster Shelf"] = "Алебастровий шельф",
     ["Alcaz Island"] = "острів Альказ",
+    ["Alcaz Prison"] = "В’язниця Альказ",
     ["Aldor Rise"] = "верхів'я Алдорів",
     ["Aldrassil"] = "Альдрассіль",
     ["Aldur'thar: The Desolation Gate"] = "Алдур'тар: Брама Спустошення",

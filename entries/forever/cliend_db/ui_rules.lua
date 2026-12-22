@@ -1886,6 +1886,14 @@ addonTable.forever_ui_patterns = {
         replace = function (value) return "Очки рангу: " .. value end,
     },
     {
+        pattern = "^Total Rank Progress: (.+)$",
+        replace = function (value) return "Усього очок рангу: " .. value end,
+    },
+    {
+        pattern = "^Cap increase this week: (.+)$",
+        replace = function (value) return "Приріст ліміту тижня: " .. value end,
+    },
+    {
         pattern = "^Season (%d+)$",
         replace = function (season) return "Сезон " .. season end,
     },
