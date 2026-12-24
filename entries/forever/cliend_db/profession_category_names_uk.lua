@@ -1,10 +1,10 @@
--- Ukrainian profession category names for client build 1.60.1.71542.
+-- Ukrainian profession category names for client build 1.60.1.71619.
 -- Add reviewed translations here by TradeSkillCategoryID.
 -- Source worklist: translation_worklists/profession_categories_70058.tsv
 local _, addon_table = ...
 
 addon_table.client_profession_category_names_uk = {
-    sourceBuild = "1.60.1.71542",
+    sourceBuild = "1.60.1.71619",
     count = 130,
     rows = {
         [2461] = "Кольчужні шоломи",

@@ -1,5 +1,5 @@
 {
-  "sourceBuild": "1.60.1.71542",
+  "sourceBuild": "1.60.1.71619",
   "itemMetadata": 4284,
   "itemClasses": 17,
   "itemSubclasses": 100,
@@ -17,11 +17,11 @@
     "ItemRandomProperties",
     "ItemRandomSuffix"
   ],
-  "inventory": "build/forever-client-inventory/71542/71542-hotfix-003d30816a3d",
-  "itemMetadataInventory": "build/forever-client-inventory/71542/71542-hotfix-003d30816a3d/db2/itemsparse.json",
-  "cacheSHA256": "003d30816a3db8e223a1fcc453b34c91f9a35cdef1e0c0de188c184f99cece67",
-  "cacheProvenance": "build/forever-client-inventory/71542/71542-hotfix-003d30816a3d/cache-snapshot/provenance.json",
-  "cacheScope": "Exact-build 71542 CASC and matching enUS hotfix snapshot. Retained compatibility rows for IDs absent from the snapshot.",
+  "inventory": "build/forever-client-inventory/71619",
+  "itemMetadataInventory": "build/forever-client-inventory/71619/db2/itemsparse.json",
+  "cacheSHA256": "17b9ca31c410ce3d6ce895f25628122ea6327252845fe41e32898515368460f4",
+  "cacheProvenance": "build/forever-client-inventory/71619/cache-snapshot/provenance.json",
+  "cacheScope": "Exact-build 71619 CASC and matching enUS hotfix snapshot. Retained compatibility rows for IDs absent from the snapshot.",
   "retainedHotfixProvenance": {
     "sourceBuild": "1.60.1.71139",
     "itemMetadata": 4169,

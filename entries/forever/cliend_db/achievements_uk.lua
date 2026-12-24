@@ -2,7 +2,7 @@ local _, addon_table = ...
 
 -- Approved Ukrainian achievement translations, keyed by client IDs.
 local database = {
-    sourceBuild = "1.60.1.71542",
+    sourceBuild = "1.60.1.71619",
     count = 441,
     criteria = {
         ["Bazzalan kills (Ragefire Chasm)"] = "Вбивства: Баззалан (Прірва Лютого Полум’я)",

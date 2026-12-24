@@ -1,12 +1,12 @@
 -- Includes explicitly migrated compatibility IDs; see manifest.spellCatalogMigration.
 -- Ukrainian spell names separated from the translation worklist.
 -- Preserve every spellID when editing or merging this file.
--- Client build: 1.60.1.71542; source: SpellName.db2
+-- Client build: 1.60.1.71619; source: SpellName.db2
 local _, addon_table = ...
 
 local database = {
-    sourceBuild = "1.60.1.71542",
-    count = 33291,
+    sourceBuild = "1.60.1.71619",
+    count = 33297,
     rows = {
         [1249114] = "Спляче серце гори",
         [1255950] = "Посидіти трохи..",
@@ -33302,6 +33302,13 @@ local database = {
         [1337371] = "Отруйна стріла",
         [1337373] = "Ланцюгова блискавка",
         [1337374] = "Ривок",
+        -- New entries from Forever 1.60.1.71619.
+        [1337177] = "Вогняна куля",
+        [1337178] = "Мале зцілення",
+        [1337215] = "Безрозсудні замахи",
+        [1337225] = "Жага смерті",
+        [1337226] = "Арканічний вибух",
+        [1337545] = "Масштабування вихованця чорнокнижника",
     },
 }
 

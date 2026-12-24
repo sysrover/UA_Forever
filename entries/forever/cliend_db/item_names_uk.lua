@@ -1,11 +1,11 @@
 -- Consolidated Ukrainian item names for the exact client build.
 -- Sources: validated ClassicUA names plus completed UA_Forever worklists.
--- Client build: 1.60.1.71542; English source changes reviewed against build 1.60.1.71037; historical IDs retained.
+-- Client build: 1.60.1.71619; English source changes reviewed against build 1.60.1.71037; historical IDs retained.
 local _, addon_table = ...
 
 local database = {
-    sourceBuild = "1.60.1.71542",
-    count = 26038,
+    sourceBuild = "1.60.1.71619",
+    count = 26040,
     rows = {
         [278446] = "Плащ Зеленого Конклаву",
         [278488] = "Талоруун, корона Дикого Короля",
@@ -25818,7 +25818,7 @@ local database = {
         [280453] = "Штани спалаху мани",
         [280454] = "Напліччя спалаху мани",
         [280455] = "Корона спалаху мани",
-        [280579] = "Сірий верховий шаблезуб вартового",
+        [280579] = "Скрадач Пісні Тіней",
         [280872] = "Штани похмурого шва",
         [280875] = "Рукавиці похмурого шва",
         [280876] = "Наплічники похмурого шва",
@@ -26046,9 +26046,12 @@ local database = {
         [279503] = "Пазурі Залізного Крука",
         [280212] = "Каблучка розбитих сподівань",
         [280573] = "Праве ікло Умбрінота",
-        [280603] = "Сірий верховий друїдський лось",
+        [280603] = "Мохогривий гайобіг",
         [286014] = "Бойовий ріг Рейвенлока",
         [294110] = "Велика торба для прикрас",
+        -- New entries from Forever 1.60.1.71619.
+        [14867] = "Поножі воєводи",
+        [278685] = "Латні наручі панування",
     },
 }
 

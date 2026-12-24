@@ -2,6 +2,12 @@
 local _, addonTable = ...
 
 local ui = {
+    ["Prefer TCP"] = "Надавати перевагу TCP",
+    ["Check this if UDP connections are not stable or have high latency."] = "Увімкніть цей параметр, якщо з’єднання через UDP нестабільне або має велику затримку.",
+    ["Ember"] = "Жар",
+    ["You must complete the Paladin quest \"The Tome of Nobility\" to use this mount"] = "Щоб їздити на цій тварині, виконайте завдання паладина «Фоліант благородства».",
+    ["Hidden within the Alterac Mountains, Alterac Valley is the home of Thrall's own clan of orcs, the Frostwolves. The Stormpike dwarves have established a foothold in the valley and seek to plumb its depths for riches, and links to their ancestral past. The territorial Frostwolves, unwilling to suffer the dwarven incursion, have rallied an army... an army eager for righteous slaughter."] = "В Альтерацьких горах заховалася Альтерацька долина — домівка Морозних Вовків, рідного оркського клану Тралла. Дворфи Грозової Вершини закріпилися в долині й прагнуть дослідити її надра в пошуках скарбів і слідів своїх предків. Морозні Вовки не потерплять вторгнення дворфів на свої землі. Вони зібрали військо… військо, що жадає праведної розправи.",
+    ["Hidden within the Alterac Mountains, Alterac Valley is the home of Thrall's own clan of orcs, the Frostwolves. The Stormpike dwarves have established a foothold in the valley and seek to plumb its depths for riches and links to their ancestral past. The territorial Frostwolves, unwilling to suffer the dwarven incursion, have rallied an army... an army eager for righteous slaughter."] = "В Альтерацьких горах заховалася Альтерацька долина — домівка Морозних Вовків, рідного оркського клану Тралла. Дворфи Грозової Вершини закріпилися в долині й прагнуть дослідити її надра в пошуках скарбів і слідів своїх предків. Морозні Вовки не потерплять вторгнення дворфів на свої землі. Вони зібрали військо… військо, що жадає праведної розправи.",
     ["Complete Onyxia's Lair."] = "Пройдіть лігво Оніксії.",
     ["Complete Week 10 of the Field of Honor Journey."] = "Завершіть 10-й тиждень подорожі «Поле честі».",
     ["Complete Week 4 of the Field of Honor Journey."] = "Завершіть 4-й тиждень подорожі «Поле честі».",

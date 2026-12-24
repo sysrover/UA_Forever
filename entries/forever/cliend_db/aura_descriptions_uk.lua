@@ -1,11 +1,11 @@
 -- Ukrainian aura descriptions with incomplete English rows separated.
 -- Preserve every spellID and WoW $ token when editing this file.
--- Client build: 1.60.1.71542; source: Spell.db2:AuraDescription_lang
+-- Client build: 1.60.1.71619; source: Spell.db2:AuraDescription_lang
 local _, addon_table = ...
 
 local database = {
-    sourceBuild = "1.60.1.71542",
-    count = 7969,
+    sourceBuild = "1.60.1.71619",
+    count = 7973,
     rows = {
         [1299332] = "Кровотеча завдає $s1 шкоди кожні $t1 с.",
         [1310536] = "Кровотеча завдає $w1 шкоди кожні $t1 с.",
@@ -7978,6 +7978,11 @@ local database = {
         [1336299] = "Завдає $s2 шкоди від природи кожні $t2 с.",
         [1337371] = "Шкода від природи кожні $t2 с.",
         [1337374] = "Оглушення.",
+        -- New entries from Forever 1.60.1.71619.
+        [1337177] = "Завдає $s2 шкоди від вогню кожні $t2 секунд.",
+        [1337215] = "Атаки ближнього бою надають ${$1329554s1/10/$1329554s2} додаткової люті.",
+        [1337225] = "Фізичну шкоду збільшено на $12328w1%. Броню та всі опори зменшено на $12328w3%. Невразливість до ефектів страху.",
+        [1337226] = "Шкоду заклять збільшено на $400573w1% від інтелекту, а витрати мани на «Арканічний вибух» — на $400573w2%.",
     },
 }
 
