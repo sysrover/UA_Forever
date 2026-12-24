@@ -1,5 +1,5 @@
 {
-  "sourceBuild": "1.60.1.71346",
+  "sourceBuild": "1.60.1.71542",
   "itemMetadata": 4284,
   "itemClasses": 17,
   "itemSubclasses": 100,
@@ -17,11 +17,11 @@
     "ItemRandomProperties",
     "ItemRandomSuffix"
   ],
-  "inventory": "build/forever-client-inventory/71346/71346-hotfix-4bf87ed9483f",
-  "itemMetadataInventory": "build/forever-client-inventory/71346/71346-hotfix-4bf87ed9483f/db2/itemsparse.json",
-  "cacheSHA256": "4bf87ed9483fc93244aef58ae07dfc0bf5d661939edc32083cd67adff2576f52",
-  "cacheProvenance": "build/forever-client-inventory/71346/71346-hotfix-4bf87ed9483f/cache-snapshot/provenance.json",
-  "cacheScope": "Exact-build 71346 CASC with matching enUS hotfix snapshot; approved historical compatibility rows retained.",
+  "inventory": "build/forever-client-inventory/71542/71542-hotfix-003d30816a3d",
+  "itemMetadataInventory": "build/forever-client-inventory/71542/71542-hotfix-003d30816a3d/db2/itemsparse.json",
+  "cacheSHA256": "003d30816a3db8e223a1fcc453b34c91f9a35cdef1e0c0de188c184f99cece67",
+  "cacheProvenance": "build/forever-client-inventory/71542/71542-hotfix-003d30816a3d/cache-snapshot/provenance.json",
+  "cacheScope": "Exact-build 71542 CASC and matching enUS hotfix snapshot. Retained compatibility rows for IDs absent from the snapshot.",
   "retainedHotfixProvenance": {
     "sourceBuild": "1.60.1.71139",
     "itemMetadata": 4169,

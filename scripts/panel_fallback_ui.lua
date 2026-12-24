@@ -28,7 +28,7 @@ local groups = {
     { "game_settings", { "AddonDialog", "ClickBindingFrame", "QuickKeybindFrame",
         "TimeManagerFrame", "StopwatchFrame", "ColorPickerFrame", "ReportFrame", "GuideFrame" } },
     { "lfg", { "PVEFrame", "QuickJoinRoleSelectionFrame", "ChallengesKeystoneFrame",
-        "PVPMatchResults", "PVPMatchScoreboard", "PVPReadyDialog", "PetBattleQueueReadyFrame" } },
+        "PVPReadyDialog", "PetBattleQueueReadyFrame" } },
     { "merchant", { "BlackMarketFrame", "GarrisonCapacitiveDisplayFrame" } },
     { "popups", { "BasicMessageDialog", "ReadyCheckFrame", "DeathRecapFrame",
         "InstanceAbandonFrame", "DeclensionFrame", "SplashFrame", "NPE_TutorialMainFrame_Frame",

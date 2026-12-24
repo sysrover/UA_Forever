@@ -71,6 +71,10 @@ local function match_dynamic_token(text)
         or text:match("^%$PL")
         or text:match("^%$proccooldown")
         or text:match("^%$%d*[A-Za-z]")
+        -- Some client rows use bare numbered values ($1%, $2.) instead
+        -- of effect codes. Never split a longer spell ID or expression.
+        or text:match("^%$%d+%f[%s%%.,]")
+        or text:match("^%$%d+$")
 end
 
 local function localize_dynamic_value(value, identity, previous_text)
@@ -570,7 +574,10 @@ local function match_program(matcher, native_text)
                 -- Empty conditional branches can leave two adjacent literals
                 -- ending/starting with whitespace. Let both own a character
                 -- rather than consuming the entire run in the first literal.
-                if instruction.value:sub(-1):match("%s") then
+                -- A nested tooltip can capture newlines. Keep the whole
+                -- separator in the literal so the child starts at its title.
+                if instruction.value:sub(-1):match("%s")
+                    and not instructions[instruction.next].multiline then
                     while next_position > position + 1
                         and native_text:sub(next_position - 2, next_position - 2):match("%s") do
                         next_position = next_position - 1

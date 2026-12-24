@@ -92,6 +92,7 @@ local function prepare_menu_panels()
     addon_table.use("calendar_ui").prepare()
     addon_table.use("shop_ui").prepare()
     addon_table.use("stable_ui").prepare()
+    addon_table.use("pvp_match_ui").prepare()
     addon_table.use("panel_fallback_ui").prepare()
     forever_vo_ui.prepare()
     addon_table.use("legacy_ui").prepare()
@@ -1155,6 +1156,9 @@ local profession_load = {
     fallback_roots = { InspectRecipeFrame = true, ProfessionsCustomerOrdersFrame = true },
 }
 local panel_loads = {
+    Blizzard_PVPMatch = {
+        modules = { "pvp_match_ui" }, surfaces = { "pvp-match" },
+    },
     Blizzard_Communities = {
         modules = { "social_ui", "guild_ui", "guild_management_ui", "guild_finder_ui", "guild_menus_ui" },
         surfaces = { "social", "guild-ui", "guild-management", "guild-finder" },

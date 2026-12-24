@@ -1,12 +1,33 @@
--- Ukrainian profession category names for client build 1.60.1.70450.
+-- Ukrainian profession category names for client build 1.60.1.71542.
 -- Add reviewed translations here by TradeSkillCategoryID.
 -- Source worklist: translation_worklists/profession_categories_70058.tsv
 local _, addon_table = ...
 
 addon_table.client_profession_category_names_uk = {
-    sourceBuild = "1.60.1.71346",
-    count = 109,
+    sourceBuild = "1.60.1.71542",
+    count = 130,
     rows = {
+        [2461] = "Кольчужні шоломи",
+        [2469] = "Латні шоломи",
+        [2471] = "Латні нагрудники",
+        [2472] = "Латні наручі",
+        [2473] = "Латні рукавиці",
+        [2474] = "Латні пояси",
+        [2475] = "Латні поножі",
+        [2476] = "Латні чоботи",
+        [2494] = "Чари для наплічників",
+        [2495] = "Чари для нагрудників",
+        [2502] = "Чари для зброї",
+        [2503] = "Чари для щитів",
+        [2506] = "Чари для плащів",
+        [2508] = "Чари для аксесуарів",
+        [2553] = "Шкіряні шоломи",
+        [2555] = "Шкіряні нагрудники",
+        [2556] = "Шкіряні наручі",
+        [2557] = "Шкіряні рукавиці",
+        [2558] = "Шкіряні пояси",
+        [2559] = "Шкіряні поножі",
+        [2561] = "Кольчужні шоломи",
         [2399] = "Ювелірна справа (PROTOTYPE)",
         [2400] = "Ювелірна справа (PROTOTYPE)",
         [2436] = "Алхімія - UNCATEGORIZED",
