@@ -239,28 +239,53 @@ local function matches_spell_title(id, title)
         and deps().normalized_text(client_db.get_english_name(id)) == title
 end
 
+-- An explicit #showtooltip can describe a different spell from the next
+-- conditional /cast. A macro name alone is not evidence of the displayed spell.
+local function displayed_macro_spell(tooltip, lines, title)
+    local resolve = _G.C_Spell and _G.C_Spell.GetSpellIDForSpellIdentifier
+    if type(resolve) ~= "function" then return end
+    local contract = deps()
+    local id = contract.safe_number(resolve(title))
+    if not matches_spell_title(id, title) then return end
+    local english = client_db.get_english_description(id)
+    local ukrainian = client_db.get_description(id)
+    if not english or not ukrainian then return end
+    for index = #lines, 1, -1 do
+        local row = lines[index]
+        if row.lineIndex > 1 and row.leftText and not row.hasRightText
+            and (row.type == SPELL_DESCRIPTION or row.type == UNTYPED_LINE) then
+            local visible = contract.tooltip_line(tooltip, "Left", row.lineIndex, true)
+            if renderer.render(id, "spell", english, ukrainian, contract.safe_string(visible)) then
+                return id
+            end
+        end
+    end
+end
+
 adapter.get_macro_spell_data = function (tooltip, data)
     local action = processing_argument(tooltip, data, "GetAction")
     if not action then return end
     local lines, title = public_spell_rows(data)
-    if not title then return end
+    if not title or title == "" then return end
     local contract = deps()
     local id = contract.safe_number(data.spellID)
     if not matches_spell_title(id, title) then
         local ok, selected_id = pcall(function ()
             local kind, action_id, subtype = GetActionInfo(action)
+            if contract.safe_string(kind) ~= "macro" or contract.is_secret(action_id)
+                or contract.is_secret(subtype) then return end
             action_id = contract.safe_number(action_id)
             subtype = contract.safe_string(subtype)
-            if contract.safe_string(kind) ~= "macro" or not action_id or action_id <= 0
-                or subtype == "item" then return end
-            if subtype == "spell"
-                and matches_spell_title(action_id, title) then return action_id end
-            -- The action ID may identify the macro. Resolve its displayed spell
-            -- through the same API used by the native action bar, without reading its body.
-            if type(_G.GetMacroSpell) == "function" then
-                local spell_id = contract.safe_number(_G.GetMacroSpell(action_id))
+            if subtype == "item" then return end
+            if subtype == "spell" then
+                -- This ID is a spell, not a macro index for GetMacroSpell.
+                if matches_spell_title(action_id, title) then return action_id end
+            elseif action_id and action_id > 0 and type(_G.GetMacroSpell) == "function" then
+                local found, value = pcall(_G.GetMacroSpell, action_id)
+                local spell_id = found and contract.safe_number(value)
                 if matches_spell_title(spell_id, title) then return spell_id end
             end
+            return displayed_macro_spell(tooltip, lines, title)
         end)
         id = ok and selected_id or nil
     end
