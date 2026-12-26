@@ -1875,7 +1875,9 @@ addonTable.forever_ui_patterns = {
     },
     {
         pattern = "^Next Rewards at Rank (%d+)$",
-        replace = function (rank) return "Наступні нагороди на " .. rank .. "-му ранзі" end,
+        replace = function (rank)
+            return addonTable.forever_ui["|cFFFFFFFFNext Rewards at Rank %d|r"]:format(tonumber(rank))
+        end,
     },
     {
         pattern = "^Rank (%d+):$",
