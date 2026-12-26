@@ -2139,6 +2139,8 @@ addonTable.forever_ui_context = {
     { text = "Send Mail", frame = "MailFrameTab2.Text", translation = "Надіслати листа" },
     { text = "Return", frame = "OpenMailDeleteButton", translation = "Повернути" },
     { text = "Custom", frame = "LFGListingFrameCategoryView", translation = "Користувацькі групи" },
+    { text = "Warsong Gulch", frame = "PVPReadyDialogInstanceInfoFrameName", translation = "Ущелина Пісні Війни" },
+    { text = "Enter", frame = "PVPReadyDialogEnterBattleButton", translation = "Увійти" },
     { text = "Back", frame = "Quest", translation = "Назад" },
     { text = "Play", frame = "QuestMapFrame", translation = "Програти" },
     { text = "Common", frame = "LootFrame", translation = "Звичайний" },
