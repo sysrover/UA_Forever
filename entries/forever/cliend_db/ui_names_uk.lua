@@ -2,6 +2,12 @@
 local _, addonTable = ...
 
 local ui = {
+    ["Felguard"] = "Вартовий Скверни",
+    ["Felhunter"] = "Скверногонча",
+    ["Imp"] = "Біс",
+    ["Incubus"] = "Інкуб",
+    ["Succubus"] = "Суккуб",
+    ["Voidwalker"] = "Пустотник",
     ["Prefer TCP"] = "Надавати перевагу TCP",
     ["Check this if UDP connections are not stable or have high latency."] = "Увімкніть цей параметр, якщо з’єднання через UDP нестабільне або має велику затримку.",
     ["Ember"] = "Жар",

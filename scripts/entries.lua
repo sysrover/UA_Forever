@@ -542,6 +542,18 @@ entries.get_book_title = function (book_name)
 end
 
 local function make_quest_text(quest, field, source_text)
+    local variants = quest.source_variants and quest.source_variants[field]
+    if variants and type(source_text) == "string" then
+        local ok, secret = true, false
+        if type(_G.issecretvalue) == "function" then
+            ok, secret = pcall(_G.issecretvalue, source_text)
+        end
+        if ok and not secret then
+            local translated = variants[(source_text:gsub("\r\n", "\n"))]
+            if translated then return make_text(translated) end
+        end
+    end
+
     local text = make_text(quest[field])
     if not text or not text:find("%$%d+oa") then return text end
 
