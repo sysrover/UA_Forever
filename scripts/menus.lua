@@ -536,24 +536,6 @@ local function is_unit_popup_label(region, policy)
     return false
 end
 
-local function translate_pet_menu_label(region)
-    local ok, value = pcall(function () return region:GetText() end)
-    local visible = ok and runtime.safe_string_or_nil(value) or nil
-    if not visible then return end
-    local claim = runtime.get(region)
-    local source = claim and claim.slot == "ui.pet-action" and visible == claim.translated
-        and claim.source or visible
-    local translated = addon_table.forever_surface_ui.social.pet_menu[source]
-    if not translated then return end
-    if visible == translated then return false, true end
-    local applied = runtime.apply(region, {
-        owner = "ui", slot = "ui.pet-action", source = source, translated = translated,
-        priority = runtime.priority_for_source("context"), section = "social_ui", option = "translate_string",
-        defer_if_protected = false, after_apply = fit_menu_label,
-    })
-    return applied == true, applied == true
-end
-
 local function translate_open_menu(_, menu)
     if not menu or runtime.is_secret_value(menu)
         or options.work_enabled and not options.work_enabled("menus_ui") then return end
@@ -588,8 +570,6 @@ local function translate_open_menu(_, menu)
                     owner = menu_walks.modern.owner,
                     reason = menu_walks.modern.reason,
                     section = section,
-                    translate_label = unit_policy and unit_policy.tag == "MENU_UNIT_PET"
-                        and translate_pet_menu_label or nil,
                     skip_font_for_skipped_regions = unit_policy
                         and (unit_policy.tag == "MENU_UNIT_SELF" or unit_policy.tag == "MENU_UNIT_PET"),
                     skip_region = function (region)

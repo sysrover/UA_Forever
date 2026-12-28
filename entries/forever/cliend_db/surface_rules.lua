@@ -104,10 +104,6 @@ addonTable.forever_surface_ui = {
             local key = friend_menu_ui_keys[source]
             return friend_menu_overrides[source] or key and addonTable.forever_ui[key]
         end,
-        pet_menu = {
-            ["Dismiss"] = "Відізвати",
-            ["Release"] = "Прогнати",
-        },
         friend_presence = {
             ["In App"] = "У застосунку",
         },
@@ -463,6 +459,58 @@ addonTable.forever_surface_ui = {
     },
     map_labels = {
         battlefield_time_units = { Day = "дн", Days = "дн", Hr = "год", Min = "хв", Sec = "с" },
+        ui_message_formats = {
+            arguments = {
+                ERROR_CLUB_ACTION_INVITE_MEMBER = "ui",
+                ERROR_CLUB_ACTION_REDEEM_TICKET = "ui",
+                ERR_HOUSE_EDITOR_MODE_FAILED_FMT = "ui",
+                ERR_HOUSE_RESET_FAILED_FMT = "ui",
+                ERR_HOUSING_BLUEPRINT_DELETE_FAILED_FMT = "ui",
+                ERR_LEARN_ABILITY_S = "spell",
+                ERR_LEARN_PASSIVE_S = "spell",
+                ERR_LEARN_SPELL_S = "spell",
+                ERR_PET_LEARN_ABILITY_S = "spell",
+                ERR_PET_LEARN_SPELL_S = "spell",
+                ERR_PET_SPELL_ALREADY_KNOWN_S = "spell",
+                ERR_PET_SPELL_UNLEARNED_S = "spell",
+                ERR_SPELL_ALREADY_KNOWN_S = "spell",
+                ERR_SPELL_UNLEARNED_S = "spell",
+                ERR_TAME_FAILED = "ui",
+                ERR_USE_LOCKED_WITH_SPELL_KNOWN_SI = "spell",
+                HOUSING_BLUEPRINT_COLLECTION_ERROR_FMT = "ui",
+                HOUSING_BLUEPRINT_IMPORT_ERROR_FMT = "ui",
+                SPELL_FAILED_CANT_UNTALENT = "spell",
+                SPELL_FAILED_EXCEEDED_WEEKLY_USAGE = "spell",
+                SPELL_FAILED_MIN_SKILL = "skill",
+                SPELL_FAILED_NEED_MORE_ITEMS = "item",
+                SPELL_FAILED_ONLY_SHAPESHIFT = "spell",
+                SPELL_FAILED_OPTIONAL_REAGENTS = "item",
+                SPELL_FAILED_REAGENTS = "item",
+                SPELL_FAILED_REQUIRES_AREA = "zone",
+            },
+            -- Direct FrameXML writes may lack an error ID. Cast failures can
+            -- also arrive already formatted inside the generic %s message.
+            fallback = {
+                "ACHIEVEMENT_WATCH_TOO_MANY", "ERROR_CLUB_ACTION_INVITE_MEMBER",
+                "ERROR_CLUB_ACTION_REDEEM_TICKET", "ERR_HOUSE_EDITOR_MODE_FAILED_FMT",
+                "ERR_HOUSE_RESET_FAILED_FMT", "ERR_HOUSING_BLUEPRINT_DELETE_FAILED_FMT",
+                "ERR_LFG_MEMBERS_REQUIRED", "ERR_PET_LEARN_ABILITY_S",
+                "ERR_PET_LEARN_SPELL_S", "ERR_PET_SPELL_ALREADY_KNOWN_S",
+                "ERR_PET_SPELL_UNLEARNED_S", "ERR_SPELL_ALREADY_KNOWN_S",
+                "HOUSING_BLUEPRINT_COLLECTION_ERROR_FMT", "KIOSK_SESSION_EXPIRE_WARNING",
+                "QUEST_WATCH_TOO_MANY", "TOO_MANY_WATCHED_TOKENS",
+                "SPELL_FAILED_CANT_UNTALENT", "SPELL_FAILED_EQUIPPED_ITEM_CLASS_MAINHAND",
+                "SPELL_FAILED_EQUIPPED_ITEM_CLASS_OFFHAND", "SPELL_FAILED_EQUIPPED_ITEM_CLASS",
+                "SPELL_FAILED_EXCEEDED_WEEKLY_USAGE", "SPELL_FAILED_FISHING_TOO_LOW",
+                "SPELL_FAILED_GLYPH_EXCLUSIVE_CATEGORY", "SPELL_FAILED_GLYPH_INVALID_SPEC",
+                "SPELL_FAILED_MIN_SKILL", "SPELL_FAILED_NEED_AMMO_POUCH",
+                "SPELL_FAILED_NEED_EXOTIC_AMMO", "SPELL_FAILED_NEED_MORE_ITEMS",
+                "SPELL_FAILED_NO_DUNGEON_ENCOUNTER", "SPELL_FAILED_ONLY_SHAPESHIFT",
+                "SPELL_FAILED_OPTIONAL_REAGENTS", "SPELL_FAILED_PREVENTED_BY_MECHANIC",
+                "SPELL_FAILED_REAGENTS", "SPELL_FAILED_REQUIRES_AREA",
+                "SPELL_FAILED_REQUIRES_SPELL_FOCUS", "HOUSING_BLUEPRINT_IMPORT_ERROR_FMT",
+            },
+        },
         discovered = function (zone)
             return "Відкрито нову територію: " .. zone
         end,

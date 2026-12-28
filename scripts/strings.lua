@@ -462,7 +462,6 @@ local function scan_frame(frame, seen, stats, allow_protected, surface, walk_met
     -- is secret; PLAYER_REGEN_ENABLED refreshes open surfaces afterwards.
     if frame == _G.ObjectiveTrackerFrame and runtime.combat_locked() then return end
     local skip_font_for_skipped_regions = walk_metadata and walk_metadata.skip_font_for_skipped_regions
-    local translate_label = walk_metadata and walk_metadata.translate_label
     walker.walk(walk_metadata, frame, function (region)
         local skip = type(surface) == "table" and surface.skip_region
             or type(walk_metadata) == "table" and walk_metadata.skip_region
@@ -473,11 +472,8 @@ local function scan_frame(frame, seen, stats, allow_protected, surface, walk_met
         local can_translate_region = skip_ok and not skipped
         local translated, font_handled
         if can_translate_region then
-            if translate_label then translated, font_handled = translate_label(region) end
-            if translated == nil then
-                translated, font_handled = translate_font_string(region, nil, nil, surface, nil, nil,
-                    walk_metadata and walk_metadata.section)
-            end
+            translated, font_handled = translate_font_string(region, nil, nil, surface, nil, nil,
+                walk_metadata and walk_metadata.section)
             if translated then stats.translated = stats.translated + 1 end
         end
         if not font_handled and (can_translate_region or not skip_font_for_skipped_regions) then

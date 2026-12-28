@@ -94,11 +94,11 @@ adapter.is_pet_happiness_owner = function (owner)
 end
 
 local function translate_pet_food_list(value)
-    local catalog = addon_table.forever_surface_ui.character.pet_food
+    local foods = addon_table.forever_surface_ui.character.pet_food
+    local none = runtime.safe_string_or_nil(_G.NONE)
     return (value:gsub("[^,]+", function (part)
         local before, name, after = part:match("^(%s*)(.-)(%s*)$")
-        local translated = catalog[name]
-            or (name == _G.NONE and strings.find_ui_translation(name))
+        local translated = foods[name] or (name == none and strings.find_ui_translation(name))
         return before .. (translated or name) .. after
     end))
 end
@@ -107,18 +107,20 @@ adapter.render_pet_happiness = function (source)
     source = runtime.safe_string_or_nil(source)
     if not source then return end
     local damage = runtime.safe_string_or_nil(_G.PET_DAMAGE_PERCENTAGE)
-    local translated = damage and wording(damage)
-    local line = translated and renderer.render_format(damage, translated, source)
-    if line then return line end
+    if damage and renderer.matches_format(damage, source) then
+        return renderer.render_format(damage, wording(damage), source)
+    end
 
     local diet = runtime.safe_string_or_nil(_G.PET_DIET_TEMPLATE)
-    translated = diet and wording(diet)
-    if not translated then return end
-    line = renderer.render_format(diet, translated, source, translate_pet_food_list)
-    if line then return line end
-    -- Some tooltip regions expose only the visible text of the colored label.
-    return renderer.render_format(match_text(diet), match_text(translated),
-        source, translate_pet_food_list)
+    if not diet then return end
+    if renderer.matches_format(diet, source) then
+        return renderer.render_format(diet, wording(diet), source, translate_pet_food_list)
+    end
+    -- Some FontStrings expose only the visible text of the colored label.
+    local plain_diet = match_text(diet)
+    if plain_diet ~= diet and renderer.matches_format(plain_diet, source) then
+        return renderer.render_format(plain_diet, match_text(wording(diet)), source, translate_pet_food_list)
+    end
 end
 
 local function rebuild_plans()

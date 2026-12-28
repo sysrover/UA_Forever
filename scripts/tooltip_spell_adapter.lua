@@ -246,8 +246,14 @@ local function matches_spell_title(id, title)
         and deps().normalized_text(client_db.get_english_name(id)) == title
 end
 
-local function rendered_spell_description(tooltip, lines, id)
+-- An explicit #showtooltip can describe a different spell from the next
+-- conditional /cast. A macro name alone is not evidence of the displayed spell.
+local function displayed_macro_spell(tooltip, lines, title)
+    local resolve = _G.C_Spell and _G.C_Spell.GetSpellIDForSpellIdentifier
+    if type(resolve) ~= "function" then return end
     local contract = deps()
+    local id = contract.safe_number(resolve(title))
+    if not matches_spell_title(id, title) then return end
     local english = client_db.get_english_description(id)
     local ukrainian = client_db.get_description(id)
     if not english or not ukrainian then return end
@@ -256,33 +262,11 @@ local function rendered_spell_description(tooltip, lines, id)
         if row.lineIndex > 1 and row.leftText and not row.hasRightText
             and (row.type == SPELL_DESCRIPTION or row.type == UNTYPED_LINE) then
             local visible = contract.tooltip_line(tooltip, "Left", row.lineIndex, true)
-            local translated = renderer.render(id, "spell", english, ukrainian, contract.safe_string(visible))
-            if translated then return translated end
+            if renderer.render(id, "spell", english, ukrainian, contract.safe_string(visible)) then
+                return id
+            end
         end
     end
-end
-
-local function displayed_spell_by_title(tooltip, lines, title)
-    local resolve = _G.C_Spell and _G.C_Spell.GetSpellIDForSpellIdentifier
-    if type(resolve) ~= "function" then return end
-    local ok, resolved = pcall(resolve, title)
-    local id = ok and deps().safe_number(resolved) or nil
-    if matches_spell_title(id, title) and rendered_spell_description(tooltip, lines, id) then return id end
-end
-
-local function displayed_pet_spell(tooltip, lines, title)
-    local candidates = client_db.get_pet_spell_ids and client_db.get_pet_spell_ids(title)
-    if not candidates then return displayed_spell_by_title(tooltip, lines, title) end
-    local spell_id, name, description
-    for _, id in ipairs(candidates) do
-        local translated = rendered_spell_description(tooltip, lines, id)
-        if translated then
-            local translated_name = client_db.get_name(id)
-            if spell_id and (name ~= translated_name or description ~= translated) then return end
-            spell_id, name, description = spell_id or id, translated_name, translated
-        end
-    end
-    return spell_id
 end
 
 adapter.get_macro_spell_data = function (tooltip, data)
@@ -308,8 +292,7 @@ adapter.get_macro_spell_data = function (tooltip, data)
                 local spell_id = found and contract.safe_number(value)
                 if matches_spell_title(spell_id, title) then return spell_id end
             end
-            -- Explicit #showtooltip can describe a different spell from /cast.
-            return displayed_spell_by_title(tooltip, lines, title)
+            return displayed_macro_spell(tooltip, lines, title)
         end)
         id = ok and selected_id or nil
     end
@@ -341,22 +324,18 @@ adapter.get_action_spell_data = function (tooltip, data)
     local id = contract.safe_number(data.spellID)
     if getter == "GetAction" and lines[1] and lines[1].type == SPELL_NAME
         and matches_spell_title(id or contract.safe_number(data.id), title) then return end
-    if not matches_spell_title(id, title) and slot then
+    if not matches_spell_title(id, title) then
+        if not slot then return end
         local ok, resolved = pcall(function ()
             if getter == "GetPetAction" then return select(7, _G.GetPetActionInfo(slot)) end
             if getter == "GetPossession" then return select(2, _G.GetPossessInfo(slot)) end
-            if getter == "GetAction" then
-                local kind, spell_id = _G.GetActionInfo(slot)
-                if contract.safe_string(kind) == "spell" then return spell_id end
-            end
+            local kind, spell_id = _G.GetActionInfo(slot)
+            if contract.safe_string(kind) == "spell" then return spell_id end
         end)
         id = ok and contract.safe_number(resolved) or nil
     end
     -- The getter takes a bar slot. Its numeric argument is never a spell ID.
-    if not matches_spell_title(id, title) then
-        id = (is_pet_action or getter == "GetPossession") and displayed_pet_spell(tooltip, lines, title)
-        if not id then return end
-    end
+    if not matches_spell_title(id, title) then return end
     return { spellID = id, lines = lines, uaForeverActionSpell = true }
 end
 

@@ -7,10 +7,12 @@ local map_labels = addon_table.use("map_labels")
 local surface_text = assert(addon_table.forever_surface_ui,
     "UA Forever surface UI catalog is not loaded").map_labels
 local options = addon_table.use("options")
+local item_db = addon_table.use("item_client_db")
 local runtime = addon_table.use("translation_runtime")
 local layout = addon_table.use("translation_layout")
 local scheduler = addon_table.use("translation_scheduler")
 local strings = addon_table.use("strings")
+local renderer = addon_table.use("spell_template_renderer")
 local translation = addon_table.use("translation")
 local walker = addon_table.use("translation_walker")
 local hooks = addon_table.use("translation_hooks").bind("map-labels")
@@ -477,6 +479,55 @@ local function translate_quest_progress_message(message)
     return translated ~= message and translated or nil
 end
 
+local ui_message_arguments = {
+    item = function (value)
+        if options.translate_name("item") then return item_db.get_name_by_english(value) end
+    end,
+    skill = function (value)
+        if options.translate_name("skill") then return entries.lookup_name("skill", value) end
+    end,
+    spell = function (value)
+        if options.translate_name("spell") then return entries.lookup_name("spell", value) end
+    end,
+    ui = function (value) return strings.find_ui_translation(value) end,
+    zone = translated_zone_name,
+}
+
+local function render_ui_message_format(tag, template, message, region)
+    if not template or template == "%s" or not template:find("%", 1, true)
+        or not renderer.matches_format(template, message) then return end
+    local domain = surface_text.ui_message_formats.arguments[tag]
+    local translated = strings.find_ui_translation(template, region)
+    if not translated and domain == "ui" then translated = template end
+    if not translated then return end
+    local translate_argument = ui_message_arguments[domain]
+    return renderer.render_format(template, translated, message, translate_argument and function (value, kind)
+        if kind == "s" then return translate_argument(value) end
+    end)
+end
+
+local function find_ui_message_translation(message, message_id, region)
+    local translated, normalized, source_kind, category, slot, option = strings.find_ui_translation(message, region)
+    if translated and translated ~= message then
+        return translated, normalized, source_kind, category, slot, option
+    end
+    local tag
+    if type(message_id) == "number" and not runtime.is_secret_value(message_id)
+        and type(_G.GetGameMessageInfo) == "function" then
+        local ok, result = pcall(_G.GetGameMessageInfo, message_id)
+        tag = ok and safe_string(result) or nil
+    end
+    local template = tag and safe_string(_G[tag])
+    translated = render_ui_message_format(tag, template, message, region)
+    if translated and translated ~= message then return translated, nil, "pattern" end
+    if not template or template == "%s" then
+        for _, fallback_tag in ipairs(surface_text.ui_message_formats.fallback) do
+            translated = render_ui_message_format(fallback_tag, safe_string(_G[fallback_tag]), message, region)
+            if translated and translated ~= message then return translated, nil, "pattern" end
+        end
+    end
+end
+
 local function translate_ui_message(self, message, message_id)
     message = safe_string(message)
     if not message then return end
@@ -504,7 +555,7 @@ local function translate_ui_message(self, message, message_id)
         return
     end
     local translated, _, source_kind, category, slot, option =
-        strings.find_ui_translation(message, region)
+        find_ui_message_translation(message, message_id, region)
     if translated and translated ~= message then
         option = option or "translate_string"
         if not options.can_lookup(option) or not options.can_translate(option) then return end
@@ -556,7 +607,8 @@ local function wrap_ui_error_add_message(frame)
                 if translated then message = translated end
             end
             if source and message == source and options.can_translate("translate_string") then
-                local translated = strings.find_ui_translation(source)
+                local message_id = select(5, ...)
+                local translated = find_ui_message_translation(source, message_id)
                 if type(translated) == "string" and translated ~= source then
                     message = translated
                 end

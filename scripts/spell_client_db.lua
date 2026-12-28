@@ -83,11 +83,6 @@ lookup.get_details = function (spell_id)
     return resolved_details(spell_id)
 end
 
-lookup.get_pet_spell_ids = function (english_name)
-    local index = lookup.details_ready and details.petSpellIdsByName
-    return index and index[english_name] or nil
-end
-
 -- Compatibility consumers receive the same record shape, owned by client DBs.
 -- The inherited detail record must never supply a second spell-name source.
 lookup.get_entry = function (spell_id)

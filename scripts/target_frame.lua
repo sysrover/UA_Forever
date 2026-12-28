@@ -67,38 +67,6 @@ local function update_target_name()
     end
 end
 
-local function update_pet_name(region, visible)
-    if runtime.is_applying(region) or runtime.combat_locked() then return end
-    visible = runtime.safe_string_or_nil(visible)
-    if not visible then return end
-    local claim = runtime.get(region)
-    local owned = claim and claim.slot == "npc.pet-name"
-    local source = owned and visible == claim.translated and claim.source or visible
-    local ok, family = pcall(function ()
-        local unit = _G.PetFrame and runtime.safe_string_or_nil(_G.PetFrame.unit)
-        local override = _G.PetFrame and _G.PetFrame.overrideName
-        if unit == "pet" and not is_secret(override) and not override
-            and options.can_translate("translate_npc", "translate_npc_target_frame") then
-            local renamable = _G.PetCanBeRenamed()
-            if not is_secret(renamable) and (renamable == true or renamable == 1) then
-                return runtime.safe_string_or_nil(UnitCreatureFamily(unit))
-            end
-        end
-    end)
-    local translated = ok and family and source == family
-        and strings.find_ui_translation(family, region)
-    if not translated or translated == source then
-        if owned then
-            runtime.restore_owned_source(region, claim)
-            runtime.invalidate(region)
-        end
-        return
-    end
-    runtime.apply(region, { owner = "npc-target", slot = "npc.pet-name",
-        surface = _G.PetFrame, source = source, translated = utils.cap(translated),
-        priority = runtime.PRIORITY.DOMAIN, option = "translate_npc" })
-end
-
 -- Build 1.60.1.70170: Camelot uses Mainline TargetFrame.xml and
 -- TargetFrameMixin:CheckDead(), which toggles these static FontStrings.
 -- Read only these semantic regions; never walk the protected unit frame.
@@ -145,20 +113,11 @@ target_frame.refresh = function ()
     if options.work_enabled and not options.work_enabled("target-frame") then return end
     update_target_name()
     update_status()
-    local pet_name = _G.PetName
-    if pet_name and not is_secret(pet_name) then
-        local ok, visible = pcall(function () return pet_name:GetText() end)
-        if ok then update_pet_name(pet_name, visible) end
-    end
 end
 
 target_frame.prepare = function ()
     hooks.region(_G.TargetFrame, "Update", target_frame.refresh)
     hooks.region(_G.TargetFrame, "CheckDead", update_status)
-    local pet_name = _G.PetName
-    if pet_name and not is_secret(pet_name) then
-        hooks.region(pet_name, "SetText", update_pet_name)
-    end
     -- Preserve the independent, addon-owned aura overlay's lifecycle.
     aura_overlay.prepare()
     if not driver then
