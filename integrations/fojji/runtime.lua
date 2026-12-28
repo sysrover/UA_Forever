@@ -21,6 +21,8 @@ local translated_values = {}
 local cache, cache_size = {}, 0
 local scanned = false
 local pending_regions = setmetatable({}, { __mode = "k" })
+local pending_beam_fonts = setmetatable({}, { __mode = "kv" })
+local beam_font_kits = setmetatable({}, { __mode = "k" })
 local pending_scan = false
 local tooltip_hooked = false
 local pending_tooltip
@@ -440,6 +442,52 @@ local function localize(region)
     return region
 end
 
+local function waypoint_beam_owner(region)
+    if not region or runtime.is_secret_value(region) then return end
+    local ok, owner = pcall(function ()
+        local card = region:GetParent()
+        if not card or runtime.is_secret_value(card) then return end
+        local beam = card:GetParent()
+        if not beam or runtime.is_secret_value(beam) then return end
+        -- The beam and its card are unnamed. The two text fields are already
+        -- assigned when the journal's Kit.SetFont is called during construction.
+        if card.stripe and beam.core and beam.ring and (region == beam.title or region == beam.dist) then
+            return beam
+        end
+    end)
+    return ok and owner or nil
+end
+
+local function apply_waypoint_beam_font(region)
+    if not enabled() or not options.can_translate("override_system_fonts") then return end
+    local beam = waypoint_beam_owner(region)
+    if not beam then return end
+    if runtime.combat_locked() then
+        pending_beam_fonts[region] = beam
+        return
+    end
+    if runtime.ensure_font(region) then
+        -- Fojji's pixel-size update reads this per-region font path again.
+        region.fcFontPath = assets.font_frizqt
+        return beam
+    end
+end
+
+local function refit_waypoint_beam(beam)
+    if beam and type(beam.Fit) == "function" and beam:IsShown() then beam:Fit() end
+end
+
+local function prepare_waypoint_beam(addon)
+    local journal = addon.DJ
+    local kit = journal and journal.Kit
+    if not journal or not journal.Beam or type(kit) ~= "table"
+        or beam_font_kits[kit] or type(kit.SetFont) ~= "function" then return end
+    local ok = pcall(hooksecurefunc, kit, "SetFont", profile_callback("fojji.waypoint-beam.SetFont", function (region)
+        refit_waypoint_beam(apply_waypoint_beam_font(region))
+    end))
+    if ok then beam_font_kits[kit] = true end
+end
+
 local watched = setmetatable({}, { __mode = "k" })
 local function walk(frame)
     if not frame or not mutable(frame) then return end
@@ -703,6 +751,7 @@ integration.prepare = function (rescan)
     end
     translate_journal(addon)
     prepare_journal_objectives(addon)
+    prepare_waypoint_beam(addon)
     if InCombatLockdown and InCombatLockdown() then pending_scan = true; return end
     if scanned and not rescan then return end
     pending_scan = false
@@ -720,6 +769,17 @@ integration.recover = function ()
     if not enabled() or InCombatLockdown and InCombatLockdown() then return end
     if pending_scan then integration.prepare(true) end
     for region in pairs(pending_regions) do localize(region) end
+    local beams_to_refit
+    for region, beam in pairs(pending_beam_fonts) do
+        pending_beam_fonts[region] = nil
+        if waypoint_beam_owner(region) == beam and apply_waypoint_beam_font(region) then
+            beams_to_refit = beams_to_refit or {}
+            beams_to_refit[beam] = true
+        end
+    end
+    if beams_to_refit then
+        for beam in pairs(beams_to_refit) do refit_waypoint_beam(beam) end
+    end
     local pending = pending_tooltip
     if pending and pending.epoch == tooltip_epoch and GameTooltip
         and GameTooltip:GetOwner() == pending.owner

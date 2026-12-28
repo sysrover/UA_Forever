@@ -104,6 +104,10 @@ addonTable.forever_surface_ui = {
             local key = friend_menu_ui_keys[source]
             return friend_menu_overrides[source] or key and addonTable.forever_ui[key]
         end,
+        pet_menu = {
+            ["Dismiss"] = "Відізвати",
+            ["Release"] = "Прогнати",
+        },
         friend_presence = {
             ["In App"] = "У застосунку",
         },

@@ -4,7 +4,7 @@ local _, addon_table = ...
 
 local database = {
     sourceBuild = "1.60.1.71619",
-    count = 26031,
+    count = 26032,
     rows = {
         [278446] = "Cloak of the Verdant Conclave",
         [278488] = "Thaloruun, Crown of the Wild King",
@@ -23686,6 +23686,7 @@ local database = {
         [286200] = "Dillinger's Report",
         [286201] = "Kristof's Report",
         [286202] = "Gordo's Report",
+        [286203] = "Festive Mystery Gift",
         [286204] = "Tomb Weed",
         [286205] = "Half-Eaten Fish",
         [286209] = "Shiny Junk",

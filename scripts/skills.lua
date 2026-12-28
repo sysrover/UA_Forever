@@ -217,6 +217,19 @@ local function spellbook_item_spell_id(info)
     return spell_id
 end
 
+local function spellbook_item_flyout_id(info)
+    local flyout_type = Enum and Enum.SpellBookItemType and Enum.SpellBookItemType.Flyout
+    if flyout_type and numeric_field(info, "itemType") == flyout_type then
+        return numeric_field(info, "actionID")
+    end
+end
+
+local function spellbook_item_layout_id(info)
+    local flyout_id = spellbook_item_flyout_id(info)
+    if flyout_id then return "flyout:" .. flyout_id end
+    return spellbook_item_spell_id(info)
+end
+
 local function spellbook_item_is_pet_action(info)
     return type(info) == "table" and Enum and Enum.SpellBookItemType
         and info.itemType == Enum.SpellBookItemType.PetAction
@@ -233,13 +246,13 @@ local function update_spellbook_item_layout(frame)
             and level == cached.level and height and cached.height == height then return end
         if runtime.combat_locked() then
             local info = frame.spellBookItemInfo
-            local id = not is_secret(info) and spellbook_item_spell_id(info)
+            local id = not is_secret(info) and spellbook_item_layout_id(info)
             local native_name = type(info) == "table" and text_from(info.name)
             if id and not is_secret(id) and native_name and runtime.defer_layout then
                 runtime.defer_layout(frame, function ()
                     local current = frame.spellBookItemInfo
                     if visible(frame) and not is_secret(current)
-                        and spellbook_item_spell_id(current) == id
+                        and spellbook_item_layout_id(current) == id
                         and type(current) == "table" and text_from(current.name) == native_name then
                         update_spellbook_item_layout(frame)
                     end
@@ -265,7 +278,9 @@ local function translate_spellbook_item(frame)
         and type(native_name) == "string" and not is_secret(native_name)
         and surface_text.pet_actions[native_name] or nil
     local text = known_pet_action
-    if not text then
+    if spellbook_item_flyout_id(info) == 253 then
+        text = strings.find_ui_translation(native_name, frame.Name)
+    elseif not text then
         local spell_id = spellbook_item_spell_id(info)
         text = spell_id and client_db.get_name(spell_id)
     end
