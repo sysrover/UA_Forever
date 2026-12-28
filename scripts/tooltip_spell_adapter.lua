@@ -594,6 +594,7 @@ adapter.add_structured_aura = function (tooltip, data)
     local applied = false
     local service_indexes = {}
     local max_line_index = 0
+    local untyped_description_index = 2
     tooltip.uaForeverReservedFirst = 2
 
     for _, line_data in ipairs(data.lines) do
@@ -619,14 +620,26 @@ adapter.add_structured_aura = function (tooltip, data)
                         line_index, "aura.service-right:") or applied
                 end
                 local region = contract.line_region(tooltip, "Left", line_index)
-                -- Build 70058 exposes every UnitAura row as type None (0).
-                -- Its stable structured slots are name first, description
-                -- second; later rows are duration, caster, and other service
-                -- data. Identification still comes exclusively from data.id.
+                -- Untyped UnitAura rows normally put the description after
+                -- the name, but the native spell ID can occupy that slot.
                 local is_name = line_type == SPELL_NAME
                     or line_type == UNTYPED_LINE and line_index == 1
                 local is_description = line_type == SPELL_DESCRIPTION
-                    or line_type == UNTYPED_LINE and line_index == 2
+                    or line_type == UNTYPED_LINE and line_index == untyped_description_index
+                local visible_source
+                if is_description or line_index == 2 and region and not source then
+                    visible_source = contract.safe_string(contract.tooltip_line(
+                        tooltip, "Left", line_index, true))
+                end
+                local id_format, id_source
+                if line_index == 2 and (source or visible_source) then
+                    local format = contract.safe_string(_G.SPELL_ID) or "Spell ID: %d"
+                    local ok, label = pcall(string.format, format, spell_id)
+                    if ok and (source == label or visible_source == label) then
+                        id_format, id_source = format, label
+                        untyped_description_index = 3
+                    end
+                end
                 if is_name then
                     native_name = source or native_name
                     if region and source and translated_name
@@ -636,15 +649,26 @@ adapter.add_structured_aura = function (tooltip, data)
                             "aura.name", "spell", "spell-tooltip"
                         ) or applied
                     end
+                elseif id_source then
+                    local translated
+                    if region and options.can_translate("translate_spell") then
+                        local format, source_kind = contract.translate_static(id_format, region)
+                        translated = format and renderer.render_format(id_format, format, id_source)
+                        if translated then
+                            applied = contract.set_translation(
+                                tooltip, region, id_source, translated,
+                                "aura.spell-id", nil, "spell-tooltip", source_kind
+                            ) or applied
+                        end
+                    end
+                    if not translated then service_indexes[line_index] = true end
                 elseif is_description then
                     -- TooltipData can still contain native plural tokens such
                     -- as "1 |4hour:hrs;" after the FontString renders "1 hour".
                     -- Render and verify against that actual text, otherwise
                     -- the resolved SetText result looks like a failed write
                     -- and the tooltip appends the same description again.
-                    local visible_source = contract.tooltip_line(
-                        tooltip, "Left", line_index, true)
-                    source = contract.safe_string(visible_source) or source
+                    source = visible_source or source
                     local translated
                     if region and source
                         and options.can_translate("translate_spell") then
