@@ -395,7 +395,7 @@ options.section_for = function (spec, region)
     if spec.tooltip then
         local kind = spec.tooltip.uaForeverKind
         local kinds = { item = "item_details", spell = "spell_details", aura = "auras",
-            talent = "talents", npc = "npc_tooltips", quest = "quest_text",
+            talent = "talents", npc = "npc_tooltips", ["pet-unit"] = "npc_tooltips", quest = "quest_text",
             ["character-stat"] = "character_ui", ["equipment-slot"] = "character_ui",
             ["character-currency"] = "character_ui",
             ["empty-bag-slot"] = "bags", trainer = "trainer" }

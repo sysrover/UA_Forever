@@ -84,6 +84,43 @@ local function wording(original)
     return value ~= text(original) and value or nil
 end
 
+adapter.is_pet_happiness_owner = function (owner)
+    if not owner or runtime.is_secret_value(owner) then return false end
+    if owner == _G.PetFrameHappiness or owner == _G.PetPaperDollPetHappinessInfo then return true end
+    local stable = _G.PetStableFrame
+    if not stable or runtime.is_secret_value(stable) then return false end
+    local ok, diet = pcall(function () return stable.diet end)
+    return ok and not runtime.is_secret_value(diet) and owner == diet
+end
+
+local function translate_pet_food_list(value)
+    local catalog = addon_table.forever_surface_ui.character.pet_food
+    return (value:gsub("[^,]+", function (part)
+        local before, name, after = part:match("^(%s*)(.-)(%s*)$")
+        local translated = catalog[name]
+            or (name == _G.NONE and strings.find_ui_translation(name))
+        return before .. (translated or name) .. after
+    end))
+end
+
+adapter.render_pet_happiness = function (source)
+    source = runtime.safe_string_or_nil(source)
+    if not source then return end
+    local damage = runtime.safe_string_or_nil(_G.PET_DAMAGE_PERCENTAGE)
+    local translated = damage and wording(damage)
+    local line = translated and renderer.render_format(damage, translated, source)
+    if line then return line end
+
+    local diet = runtime.safe_string_or_nil(_G.PET_DIET_TEMPLATE)
+    translated = diet and wording(diet)
+    if not translated then return end
+    line = renderer.render_format(diet, translated, source, translate_pet_food_list)
+    if line then return line end
+    -- Some tooltip regions expose only the visible text of the colored label.
+    return renderer.render_format(match_text(diet), match_text(translated),
+        source, translate_pet_food_list)
+end
+
 local function rebuild_plans()
     remember_power_template("player")
     plans, plan_dictionary = {}, addon_table.forever_ui

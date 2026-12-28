@@ -5,6 +5,7 @@ local entries = addon_table.use("entries")
 local options = addon_table.use("options")
 local runtime = addon_table.use("translation_runtime")
 local utils = addon_table.use("utils")
+local renderer = addon_table.use("spell_template_renderer")
 local adapter = addon_table.use("tooltip_npc_adapter")
 local dependencies
 local locale = type(_G.GetLocale) == "function" and _G.GetLocale() or "enUS"
@@ -17,6 +18,22 @@ end
 
 local function deps()
     return assert(dependencies, "tooltip NPC adapter is not configured")
+end
+
+adapter.translate_pet_detail = function (source)
+    if not source then return end
+    local ui = addon_table.forever_ui
+    local color, body, reset = source:match("^(|c%x%x%x%x%x%x%x%x)(.-)(|r)$")
+    body = body or source
+    local function render(template)
+        local translated = ui and ui[template]
+        return translated and renderer.render_format(template, translated, body)
+    end
+    local translated = render("%s's Pet")
+    if not translated and (body:match("^Level %d+$") or body == "Level ??") then
+        translated = render("Level %s")
+    end
+    if translated then return (color or "") .. translated .. (reset or "") end
 end
 
 adapter.add = function (tooltip, id)

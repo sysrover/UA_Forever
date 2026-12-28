@@ -104,6 +104,10 @@ addonTable.forever_surface_ui = {
             local key = friend_menu_ui_keys[source]
             return friend_menu_overrides[source] or key and addonTable.forever_ui[key]
         end,
+        pet_menu = {
+            ["Dismiss"] = "Відізвати",
+            ["Release"] = "Прогнати",
+        },
         friend_presence = {
             ["In App"] = "У застосунку",
         },
@@ -208,6 +212,16 @@ addonTable.forever_surface_ui = {
         end,
     },
     character = {
+        pet_food = {
+            ["Meat"] = "м’ясо",
+            ["Fish"] = "риба",
+            ["Cheese"] = "сир",
+            ["Bread"] = "хліб",
+            ["Fungus"] = "гриби",
+            ["Fruit"] = "фрукти",
+            ["Raw Meat"] = "сире м’ясо",
+            ["Raw Fish"] = "сира риба",
+        },
         pet_experience = function (source)
             local current, maximum = source:match("^XP ([%d,]+)/([%d,]+)$")
             if current then return "Досвід: " .. current .. "/" .. maximum end

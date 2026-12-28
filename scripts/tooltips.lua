@@ -528,6 +528,8 @@ local function rewrite_generic_lines(tooltip, line_count, first_index,
     local social_tooltip = is_social_player_tooltip(tooltip)
     local transmog = runtime_flags and runtime_flags.transmog
     local appearance = runtime_flags and runtime_flags.appearance
+    local pet_happiness = runtime_flags and runtime_flags.pet_happiness
+    local pet_unit = tooltip.uaForeverKind == "pet-unit"
     local translate_appearance_name = appearance and options.can_translate("translate_item")
         and options.translate_name("item") and addon_table.use("transmog_ui").appearance_line
     runtime.metric("line_passes", tooltip, tooltip.uaForeverGeneration)
@@ -598,6 +600,14 @@ local function rewrite_generic_lines(tooltip, line_count, first_index,
                             translated_left, left_kind, left_category = utils.cap(item_text), "domain", "item"
                         end
                     end
+                end
+                if not translated_left and pet_happiness then
+                    translated_left = character_adapter.render_pet_happiness(left)
+                    if translated_left then left_kind = "pattern" end
+                end
+                if not translated_left and pet_unit and index > 1 then
+                    translated_left = npc_adapter.translate_pet_detail(safe_string(left))
+                    if translated_left then left_kind = "context" end
                 end
                 -- Recent allies write the player's current location as a plain
                 -- AddLine, without structured zone data. Keep the name row native.
@@ -828,12 +838,27 @@ local function translate_player_unit_tooltip(tooltip)
     return translated
 end
 
+local function translate_pet_unit_tooltip(tooltip, key)
+    begin_tooltip(tooltip, key)
+    tooltip.uaForeverKind = "pet-unit"
+    tooltip.uaForeverID = nil
+    tooltip.uaForeverReservedFirst = 2
+    if tooltip.uaForeverShowOriginal then return false end
+    local applied = rewrite_generic_lines(tooltip, nil, 2, false, false) > 0
+    if applied then tooltip.uaForeverKey = key end
+    return applied
+end
+
 local function process(tooltip, data, kind, native_rebuild)
     if not tooltip or is_secret(data) or not data then return end
 
+    local public_guid = safe_string(data.guid)
     local id, is_pet_action
     if kind == "npc" then
-        id = safe_number(data.uaForeverID) or id_from_guid(data.guid)
+        if public_guid and public_guid:match("^Pet%-") then
+            return translate_pet_unit_tooltip(tooltip, "pet-unit:" .. public_guid)
+        end
+        id = safe_number(data.uaForeverID) or id_from_guid(public_guid)
         if not id and tooltip.GetUnit then
             local unit_ok, _, unit = pcall(tooltip.GetUnit, tooltip)
             unit = unit_ok and safe_string(unit) or nil
@@ -858,7 +883,6 @@ local function process(tooltip, data, kind, native_rebuild)
     -- Player GUIDs have no NPC entry. Translate their rendered unit tooltip
     -- during the Unit post-call so a frequently refreshed player frame does
     -- not alternate between native and deferred translated text.
-    local public_guid = safe_string(data.guid)
     if kind == "npc" and not id and public_guid
         and public_guid:match("^Player%-") then
         begin_tooltip(tooltip, "player:" .. public_guid)
@@ -982,7 +1006,7 @@ end
 
 local function tooltip_work_enabled(kind)
     local scopes = { item="item-tooltips", spell="spell-tooltips", aura="target-auras",
-        npc="npc-tooltips", quest="quest-tooltips", object="object-tooltips",
+        npc="npc-tooltips", ["pet-unit"]="npc-tooltips", quest="quest-tooltips", object="object-tooltips",
         settings="settings", ["character-currency"]="character" }
     return not options.work_enabled or options.work_enabled(scopes[kind] or "tooltips")
 end
@@ -1740,6 +1764,15 @@ local function translate_generic_tooltip_content(tooltip)
         rewrite_generic_lines(tooltip, nil, 1)
         return
     end
+    if tooltip.uaForeverKind == "pet-happiness" then
+        rewrite_generic_lines(tooltip, nil, 1, false, false, nil, nil,
+            { pet_happiness = true })
+        return
+    end
+    if tooltip.uaForeverKind == "pet-unit" then
+        rewrite_generic_lines(tooltip, nil, 2, false, false)
+        return
+    end
     if tooltip.uaForeverKind == "equipment-set" then
         rewrite_generic_lines(tooltip, nil, 1, false, false)
         return
@@ -1863,6 +1896,7 @@ local function owned_ui_context(tooltip)
     if tooltips.is_micro_button_tooltip and tooltips.is_micro_button_tooltip(tooltip, owner) then
         return owner, "micro-button"
     end
+    if character_adapter.is_pet_happiness_owner(owner) then return owner, "pet-happiness" end
     local calendar = addon_table.use("calendar_ui")
     if calendar.owns_tooltip and calendar.owns_tooltip(tooltip, owner) then return owner, "calendar" end
 end
@@ -2454,12 +2488,19 @@ local function prepare_tooltip_frames()
                 end)
                 hooks.region(tooltip, "SetUnit", function (self, unit)
                     note_tooltip_event(self, "unitMethod")
+                    unit = safe_string(unit)
+                    if self.uaForeverKind == "pet-unit" or unit == "pet" then
+                        if self.uaForeverKind ~= "pet-unit" and tooltip_work_enabled("pet-unit") then
+                            translate_pet_unit_tooltip(self, "pet-unit:pet")
+                        end
+                        return
+                    end
                     translate_player_unit_tooltip(self)
                     if tooltip_work_enabled("npc") then
                         -- GetUnit/TooltipData may not expose the NPC identity
                         -- during the structured post-call. SetUnit has now
                         -- finished building the native rows.
-                        local id = utils.npc_id_from_unit_id(safe_string(unit))
+                        local id = utils.npc_id_from_unit_id(unit)
                         if id then
                             safe_process(self, { uaForeverID = id }, "npc", true)
                             arm_tooltip_updates(self)
