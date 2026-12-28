@@ -6,6 +6,7 @@ local overlay = addon_table.use("target_aura_overlay")
 local client_db = addon_table.use("spell_client_db")
 local options = addon_table.use("options")
 local scheduler = addon_table.use("translation_scheduler")
+local spell_adapter = addon_table.use("tooltip_spell_adapter")
 local renderer = addon_table.use("spell_template_renderer")
 local runtime = addon_table.use("translation_runtime")
 local strings = addon_table.use("strings")
@@ -74,7 +75,6 @@ end
 local function line_record(text, source)
     local record = { text = text }
     if source then
-        record.line_type = safe_number(safe_field(source, "type"))
         local r, g, b, a = color_components(safe_field(source, "leftColor"))
         if r and g and b then record.color = { r, g, b, a } end
     end
@@ -90,29 +90,28 @@ local function hide_tooltip()
     if tooltip then tooltip:Hide() end
 end
 
-local function translate_service_segment(source)
+local function translate_service_segment(source, remaining_duration)
     local visible = source
         :gsub("|[cC]%x%x%x%x%x%x%x%x", "")
         :gsub("|[rR]", "")
         :gsub("\194\160", " ")
         :gsub("\226\128\175", " ")
         :match("^%s*(.-)%s*$")
-    local amount, unit = visible:match(
-        "([%d%.,]+)%s+([A-Za-z]+)%s+remaining%f[%A]")
+    local amount, unit = visible:match("^([%d%.,]+)%s+([A-Za-z]+)%s+remaining$")
     local formatter = addon_table.forever_tooltip_ui
         and addon_table.forever_tooltip_ui.format
         and addon_table.forever_tooltip_ui.format.aura_time_remaining
     if amount and unit and type(formatter) == "function" then
-        local translated = formatter(amount, unit)
+        local translated = remaining_duration or formatter(amount, unit)
         if translated then return translated end
     end
     return source
 end
 
-local function translate_service_line(source)
+local function translate_service_line(source, remaining_duration)
     local changed = false
     local translated = source:gsub("[^\r\n]+", function (segment)
-        local result = translate_service_segment(segment)
+        local result = translate_service_segment(segment, remaining_duration)
         if result ~= segment then changed = true end
         return result
     end)
@@ -199,38 +198,27 @@ local function translated_lines(aura)
         or not options.name_enabled and options.translate_name("spell"))
         and translated_name or native[1].text)
     result[1].color = native[1].color
-    result[1].line_type = native[1].line_type
 
     local english_raw = client_db.get_english_aura_description(spell_id)
     local ukrainian_raw = client_db.get_aura_description(spell_id)
-    local spell_description_type = Enum and Enum.TooltipDataLineType
-        and Enum.TooltipDataLineType.SpellDescription
-    local aura_caster_type = Enum and Enum.TooltipDataLineType
-        and Enum.TooltipDataLineType.AuraCaster
-    local duration_index
-    for index = #native, 2, -1 do
-        local entry = native[index]
-        if entry.line_type ~= aura_caster_type
-            and (index > 2 or entry.line_type ~= spell_description_type)
-            and entry.text:find("%d") then
-            duration_index = index
-            break
-        end
-    end
-    local translated_duration = duration_index
-        and format_remaining_duration(aura) or nil
+    local detail = type(client_db.get_details) == "function"
+        and client_db.get_details(spell_id) or false
+    local translated_duration = format_remaining_duration(aura)
+    local id_format = safe_string(_G.SPELL_ID) or "Spell ID: %d"
+    local id_label = safe_call(string.format, id_format, spell_id)
     for index = 2, #native do
         local source = native[index].text
         local translated
-        if index == duration_index and translated_duration then
-            translated = translated_duration
-        elseif index == 2 and english_raw and ukrainian_raw then
-            translated = renderer.render(
+        if source == id_label then
+            local format = strings.find_ui_translation(id_format)
+            translated = format and renderer.render_format(id_format, format, source)
+        else
+            translated = english_raw and ukrainian_raw and renderer.render(
                 spell_id, "aura", english_raw, ukrainian_raw, source)
+                or spell_adapter.translate_aura_fragment(spell_id, source, detail)
         end
-        local record = line_record(translate_service_line(translated or source))
+        local record = line_record(translated or translate_service_line(source, translated_duration))
         record.color = native[index].color
-        record.line_type = native[index].line_type
         result[#result + 1] = record
     end
 

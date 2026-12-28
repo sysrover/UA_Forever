@@ -1944,22 +1944,10 @@ local function player_aura_tooltip_data(tooltip, data)
             }
         end
     end
-    -- UnitAura slots in this build are title, description, then service rows.
     -- A public spell ID permits writing a known title without reading secrets.
     result.lines[1] = result.lines[1] or { type = 0, lineIndex = 1 }
     result.lines[1].leftText = result.lines[1].leftText
         or spell_client_db.get_english_name(id)
-    local english = spell_client_db.get_english_aura_description(id)
-    -- Dynamic values must come from the current native text. Do not guess
-    -- stacks or amounts when it is secret; only static descriptions can use
-    -- the catalog itself as their source.
-    local count_ok, count = pcall(tooltip.NumLines, tooltip)
-    count = count_ok and safe_number(count) or nil
-    if count and count >= 2 and english and not english:find("$", 1, true)
-        and not english:find("|", 1, true) and not english:find("%", 1, true) then
-        result.lines[2] = result.lines[2] or { type = 0, lineIndex = 2 }
-        result.lines[2].leftText = result.lines[2].leftText or english
-    end
     return result
 end
 
@@ -2982,7 +2970,8 @@ tooltips.prepare = function ()
                 tooltip, data)
             if trait_handled then return end
             if not tooltip.uaForeverTargetAuraMeasuring then
-                safe_process(tooltip, data, "spell", true)
+                local spell_data = spell_adapter.get_action_spell_data(tooltip, data)
+                safe_process(tooltip, spell_data or data, "spell", true)
             end
         end)
     end
@@ -3003,7 +2992,9 @@ tooltips.prepare = function ()
     if types.PetAction then
         add_tooltip_post_call(types.PetAction,
             function (tooltip, data)
-                safe_process(tooltip, data, "spell", true)
+                if not tooltip_work_enabled("spell") then return end
+                local spell_data = spell_adapter.get_action_spell_data(tooltip, data)
+                safe_process(tooltip, spell_data or data, "spell", true)
             end)
     end
     if types.UnitAura then

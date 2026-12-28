@@ -58,6 +58,8 @@ text.add_quest = function (sources, id, displayed_name, displayed_description, i
     local entry = faction and faction[id] or both and both[id]
     local provider = _G.LibQuestieDB and _G.LibQuestieDB.Quest
     local get, raw = provider and provider.Get, provider and provider.GetRaw
+    local objective_source = questie.get_original_objectives and questie.get_original_objectives(id)
+    local provider_objectives = type(get) == "function" and get(id, "objectivesText")
     local original_name = translation.original and translation.original["C_QuestLog.GetTitleForQuestID"]
     local english
     if type(original_name) == "function" and type(_G.GetLocale) == "function"
@@ -73,15 +75,19 @@ text.add_quest = function (sources, id, displayed_name, displayed_description, i
     add(sources, displayed_name, displayed_name and displayed_name == variant_name and variant.en or english)
     if entry then
         add(sources, entry[1], english)
-        add(sources, entry[3], entry.source and entry.source[3])
+        local provider_has_entry = objective_source and not runtime.is_secret_value(provider_objectives)
+            and type(provider_objectives) == "table" and safe_string(provider_objectives[1]) == entry[3]
+        if not provider_has_entry then add(sources, entry[3], entry.source and entry.source[3]) end
         for original, localized in pairs(entry.tasks or {}) do add(sources, localized, original) end
     end
     if type(get) ~= "function" or type(raw) ~= "function" then return end
     local provider_name = safe_string(get(id, "name"))
     add(sources, provider_name, provider_name and provider_name == variant_name and variant.en or english)
-    local original_description = raw(id, "objectivesText")
-    add_list(sources, displayed_description, original_description)
-    add_list(sources, get(id, "objectivesText"), original_description)
+    if not objective_source then
+        objective_source = raw(id, "objectivesText")
+        add_list(sources, displayed_description, objective_source)
+    end
+    add_list(sources, provider_objectives, objective_source)
     if not include_givers then return end
     for _, field in ipairs({ "startedBy", "finishedBy" }) do
         local groups = get(id, field)

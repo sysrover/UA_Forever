@@ -1159,7 +1159,23 @@ addon_table.questie_locale_uk = {
     ["If checked, the IDs of objects will be shown in the tracker."] = "Показує ID об’єктів у трекері.",
     ["If checked, the IDs of quests will be shown in the journey."] = "Показує ID завдань у «Моїй подорожі».",
     ["If checked, the IDs of quests will be shown in the tooltip."] = "Показує ID завдань у підказці.",
+    ["If checked, the IDs of quests will be shown in the tracker."] = "Показує ID завдань у трекері.",
     ["If checked, the IDs of spells will be shown in the tooltip."] = "Показує ID заклять у підказці.",
+    ["Chat is currently restricted."] = "Чат наразі обмежено.",
+    ["WoW Classic (Era/Cataclysm)!"] = "WoW Classic (Ера / Катаклізм)!",
+    ["Choose a dungeon to see its quests. The numbers show quests that suit your level and those in your log."] = "Виберіть підземелля, щоб побачити його завдання. Числа показують завдання вашого рівня й завдання у вашому журналі.",
+    ["Click + to start a new tab and browse all quest categories."] = "Натисніть +, щоб відкрити вкладку й переглянути всі категорії завдань.",
+    ["Here you find the quests of your current zone."] = "Тут показано завдання зони, у якій ви перебуваєте.",
+    ["Open Questie's options from here."] = "Звідси можна відкрити налаштування Questie.",
+    ["Pick a category, like Dungeons, to list the places in it."] = "Виберіть категорію, наприклад «Підземелля», щоб переглянути її місця.",
+    ["Search quests, NPCs, objects and items by name or ID."] = "Шукайте завдання, NPC, об’єкти й предмети за назвою або ID.",
+    ["The Journey has been rebuilt! Click the Questie icon to take a look."] = "«Мою подорож» оновлено. Натисніть значок Questie, щоб переглянути її.",
+    ["The Journey has been rebuilt! Click this button to take a look."] = "«Мою подорож» оновлено. Натисніть цю кнопку, щоб переглянути її.",
+    ["Your History moved here."] = "Вашу історію перенесено сюди.",
+    ["Protect breadcrumb and missable quests"] = "Захищати вступні завдання й завдання, які можна пропустити",
+    ["Automatically abandon a quest if you accept it before completing its breadcrumb or if accepting it would lock you out of another quest you could do first. Block turn-ins that would make another available quest impossible to accept. Repeatable quests are excluded from turn-in protection."] = "Автоматично відмовлятися від завдання, якщо його прийнято до завершення вступного або якщо воно закриває доступ до іншого завдання, яке можна виконати першим. Блокувати здавання, якщо після нього інше доступне завдання вже не можна буде прийняти. Блокування здавання не поширюється на повторювані завдання.",
+    ["Automatically abandoned quest %s because accepting it would make %s unavailable."] = "Ви автоматично відмовилися від завдання «%s», бо його прийняття закриває доступ до завдання «%s».",
+    ["Automatically prevented turning in quest %s because it would make these quests unavailable: %s. Accept them first."] = "Здавання завдання «%s» заблоковано, бо після нього ці завдання стануть недоступними: %s. Спочатку прийміть їх.",
 }
 
 -- QuestieDB has distinct source titles for these IDs.

@@ -49,9 +49,10 @@ local function migrated_fragment(source, exact, patterns)
     end
 end
 
-local function migrated_line(spell_id, source, kind, tooltip)
-    if type(client_db.get_details) ~= "function" then return nil end
-    local detail = client_db.get_details(spell_id)
+local function migrated_line(spell_id, source, kind, tooltip, detail, fragments_only)
+    if detail == nil and type(client_db.get_details) == "function" then
+        detail = client_db.get_details(spell_id)
+    end
     if not detail or type(source) ~= "string" then return nil end
     local exact = kind == "aura" and detail.aura_lines or detail.tooltip_lines
     local patterns = kind == "aura" and detail.aura_patterns or nil
@@ -73,6 +74,7 @@ local function migrated_line(spell_id, source, kind, tooltip)
         end):sub(1, -3)
         if changed then return result end
     end
+    if fragments_only then return end
     -- $ token rows and legacy # capture templates are different schemas.
     -- A canonical translated description always takes precedence.
     local current = kind == "aura" and client_db.get_aura_description(spell_id)
@@ -82,6 +84,10 @@ local function migrated_line(spell_id, source, kind, tooltip)
         and type(deps().make_text) == "function" then
         return deps().make_text(template, tooltip, source)
     end
+end
+
+adapter.translate_aura_fragment = function (spell_id, source, detail)
+    return migrated_line(spell_id, source, "aura", nil, detail, true)
 end
 
 adapter.translate_crafting_requirements = function (source, spell_id)
@@ -194,16 +200,17 @@ end
 local function processing_argument(tooltip, data, getter)
     local contract = deps()
     if contract.is_secret(data) or type(data) ~= "table" then return end
-    local ok, argument = pcall(function ()
+    local ok, argument, actual_getter = pcall(function ()
         local info = tooltip:GetProcessingTooltipInfo()
-        if contract.is_secret(info) or type(info) ~= "table"
-            or contract.safe_string(info.getterName) ~= getter then return end
+        if contract.is_secret(info) or type(info) ~= "table" then return end
+        local name = contract.safe_string(info.getterName)
+        if not name or getter and name ~= getter then return end
         local current_data, args = info.tooltipData, info.getterArgs
         if contract.is_secret(current_data) or current_data ~= data
             or contract.is_secret(args) or type(args) ~= "table" then return end
-        return contract.safe_number(args[1])
+        return contract.safe_number(args[1]), name
     end)
-    if ok and argument and argument > 0 then return argument end
+    if ok and argument and argument > 0 then return argument, actual_getter end
 end
 
 local function public_spell_rows(data)
@@ -303,10 +310,40 @@ adapter.get_mount_spell_data = function (tooltip, data)
     return { spellID = id, lines = lines, uaForeverMountSpell = true }
 end
 
+adapter.get_action_spell_data = function (tooltip, data)
+    local slot, getter = processing_argument(tooltip, data)
+    local contract = deps()
+    if contract.is_secret(data) or type(data) ~= "table" then return end
+    local types = Enum and Enum.TooltipDataType
+    local is_pet_action = getter == "GetPetAction" or types and types.PetAction
+        and contract.safe_number(data.type) == types.PetAction
+    if not is_pet_action and getter ~= "GetPossession" and getter ~= "GetAction" then return end
+    local lines, title = public_spell_rows(data)
+    if not title or title == "" or is_pet_action and pet_actions[title] then return end
+
+    local id = contract.safe_number(data.spellID)
+    if getter == "GetAction" and lines[1] and lines[1].type == SPELL_NAME
+        and matches_spell_title(id or contract.safe_number(data.id), title) then return end
+    if not matches_spell_title(id, title) then
+        if not slot then return end
+        local ok, resolved = pcall(function ()
+            if getter == "GetPetAction" then return select(7, _G.GetPetActionInfo(slot)) end
+            if getter == "GetPossession" then return select(2, _G.GetPossessInfo(slot)) end
+            local kind, spell_id = _G.GetActionInfo(slot)
+            if contract.safe_string(kind) == "spell" then return spell_id end
+        end)
+        id = ok and contract.safe_number(resolved) or nil
+    end
+    -- The getter takes a bar slot. Its numeric argument is never a spell ID.
+    if not matches_spell_title(id, title) then return end
+    return { spellID = id, lines = lines, uaForeverActionSpell = true }
+end
+
 adapter.resolve_structured_spell_id = function (tooltip, data)
     local contract = deps()
     if type(data) ~= "table" then return nil, false end
-    if data.uaForeverMacroSpell == true or data.uaForeverMountSpell == true then
+    if data.uaForeverMacroSpell == true or data.uaForeverMountSpell == true
+        or data.uaForeverActionSpell == true then
         return contract.safe_number(data.spellID), false
     end
 
@@ -333,6 +370,11 @@ adapter.resolve_structured_spell_id = function (tooltip, data)
         return client_db.resolve_spellbook_item_id(info, expected_name)
     end
 
+    local tooltip_types = Enum and Enum.TooltipDataType
+    if tooltip_types and tooltip_types.PetAction
+        and contract.safe_number(data.type) == tooltip_types.PetAction then
+        return nil, true
+    end
     return contract.safe_number(data.spellID)
         or contract.safe_number(data.id), false
 end
@@ -345,6 +387,7 @@ adapter.add_structured_spell = function (tooltip, data, confirmed_id)
     if not spell_id or type(data.lines) ~= "table" then return false end
 
     local rendered_spell = data.uaForeverMacroSpell == true or data.uaForeverMountSpell == true
+        or data.uaForeverActionSpell == true
     if rendered_spell and tooltip.uaForeverShowOriginal then return false end
     local adjust_layout
     -- Fit these tooltips once from the shared Show hook after all text writes.
@@ -581,126 +624,106 @@ end
 
 adapter.add_structured_aura = function (tooltip, data)
     local contract = deps()
-    if not tooltip or type(data) ~= "table"
+    if not tooltip or contract.is_secret(data) or type(data) ~= "table"
         or not options.can_lookup("translate_spell") then return false end
-    local spell_id = contract.safe_number(data.spellID)
+    local spell_id = contract.safe_number(data.spellId)
+        or contract.safe_number(data.spellID)
         or contract.safe_number(data.id)
-    if not spell_id or type(data.lines) ~= "table" then return false end
+    local native_lines = data.lines
+    if not spell_id or contract.is_secret(native_lines)
+        or type(native_lines) ~= "table" then return false end
 
     local translated_name = client_db.get_name(spell_id)
     local english_raw = client_db.get_english_aura_description(spell_id)
     local ukrainian_raw = client_db.get_aura_description(spell_id)
+    local enabled = options.can_translate("translate_spell")
+    local detail = enabled and type(client_db.get_details) == "function"
+        and client_db.get_details(spell_id) or false
     local native_name
     local applied = false
     local service_indexes = {}
     local max_line_index = 0
-    local untyped_description_index = 2
+    local lines_by_index = {}
     tooltip.uaForeverReservedFirst = 2
 
-    for _, line_data in ipairs(data.lines) do
-        if type(line_data) == "table" then
-            local line_type = contract.safe_number(line_data.type)
+    for _, line_data in ipairs(native_lines) do
+        if not contract.is_secret(line_data) and type(line_data) == "table" then
             local line_index = contract.safe_number(line_data.lineIndex)
-            local source = contract.safe_string(line_data.leftText)
-            if line_index then
+            if line_index and line_index > 0 and line_index <= contract.max_lines
+                and not lines_by_index[line_index] then
+                lines_by_index[line_index] = line_data
                 max_line_index = math.max(max_line_index, line_index)
-                local right_source = contract.safe_string(line_data.rightText)
-                local dispel_name = line_index == 1 and right_source
-                    and catalog.aura_dispel_names[right_source]
-                if dispel_name and options.can_translate("translate_spell") then
-                    local right_region = contract.line_region(tooltip, "Right", line_index)
-                    if right_region then
-                        applied = contract.set_translation(
-                            tooltip, right_region, right_source, dispel_name,
-                            "aura.dispel-type", nil, "spell-tooltip", "surface"
-                        ) or applied
-                    end
-                else
-                    applied = translate_right_service(contract, tooltip, line_data,
-                        line_index, "aura.service-right:") or applied
-                end
-                local region = contract.line_region(tooltip, "Left", line_index)
-                -- Untyped UnitAura rows normally put the description after
-                -- the name, but the native spell ID can occupy that slot.
-                local is_name = line_type == SPELL_NAME
-                    or line_type == UNTYPED_LINE and line_index == 1
-                local is_description = line_type == SPELL_DESCRIPTION
-                    or line_type == UNTYPED_LINE and line_index == untyped_description_index
-                local visible_source
-                if is_description or line_index == 2 and region and not source then
-                    visible_source = contract.safe_string(contract.tooltip_line(
-                        tooltip, "Left", line_index, true))
-                end
-                local id_format, id_source
-                if line_index == 2 and (source or visible_source) then
-                    local format = contract.safe_string(_G.SPELL_ID) or "Spell ID: %d"
-                    local ok, label = pcall(string.format, format, spell_id)
-                    if ok and (source == label or visible_source == label) then
-                        id_format, id_source = format, label
-                        untyped_description_index = 3
-                    end
-                end
-                if is_name then
-                    native_name = source or native_name
-                    if region and source and translated_name
-                        and options.can_translate("translate_spell") then
-                        applied = contract.set_translation(
-                            tooltip, region, source, translated_name,
-                            "aura.name", "spell", "spell-tooltip"
-                        ) or applied
-                    end
-                elseif id_source then
-                    local translated
-                    if region and options.can_translate("translate_spell") then
-                        local format, source_kind = contract.translate_static(id_format, region)
-                        translated = format and renderer.render_format(id_format, format, id_source)
-                        if translated then
-                            applied = contract.set_translation(
-                                tooltip, region, id_source, translated,
-                                "aura.spell-id", nil, "spell-tooltip", source_kind
-                            ) or applied
-                        end
-                    end
-                    if not translated then service_indexes[line_index] = true end
-                elseif is_description then
-                    -- TooltipData can still contain native plural tokens such
-                    -- as "1 |4hour:hrs;" after the FontString renders "1 hour".
-                    -- Render and verify against that actual text, otherwise
-                    -- the resolved SetText result looks like a failed write
-                    -- and the tooltip appends the same description again.
-                    source = visible_source or source
-                    local translated
-                    if region and source
-                        and options.can_translate("translate_spell") then
-                        translated = english_raw and ukrainian_raw and renderer.render(
-                            spell_id, "aura", english_raw, ukrainian_raw, source)
-                            or migrated_line(spell_id, source, "aura", tooltip)
-                        if translated then
-                            applied = contract.set_translation(
-                                tooltip, region, source, translated,
-                                "aura.description:" .. line_index, nil,
-                                "spell-tooltip"
-                            ) or applied
-                        end
-                    end
-                    if not translated then service_indexes[line_index] = true end
-                elseif line_type == SPELL_PASSIVE then
-                    if region and source
-                        and options.can_translate("translate_spell") then
-                        local translated, source_kind =
-                            contract.translate_static(source, region)
-                        if translated then
-                            applied = contract.set_translation(
-                                tooltip, region, source, translated,
-                                "aura.passive:" .. line_index, nil,
-                                "spell-tooltip", source_kind
-                            ) or applied
-                        end
-                    end
-                else
-                    service_indexes[line_index] = true
-                end
             end
+        end
+    end
+
+    -- The rendered rows can include Spell ID, blank separators or text that
+    -- is absent from TooltipData. Use the actual left FontString as the source.
+    local count_ok, count = pcall(tooltip.NumLines, tooltip)
+    count = count_ok and contract.safe_number(count) or max_line_index
+    local id_format = contract.safe_string(_G.SPELL_ID) or "Spell ID: %d"
+    local id_ok, id_label = pcall(string.format, id_format, spell_id)
+    local legacy_description_index = 2
+    for line_index = 1, math.min(count, contract.max_lines) do
+        local line_data = lines_by_index[line_index]
+        local line_type = line_data and contract.safe_number(line_data.type) or UNTYPED_LINE
+        local raw = line_data and contract.safe_string(line_data.leftText)
+        local visible, region = contract.tooltip_line(tooltip, "Left", line_index, true)
+        local source = contract.safe_string(visible)
+        if not contract.is_secret(visible) and visible == nil then source = raw end
+
+        if line_data and enabled then
+            local right_source = contract.safe_string(line_data.rightText)
+            local dispel_name = line_index == 1 and right_source
+                and catalog.aura_dispel_names[right_source]
+            if dispel_name then
+                local right_region = contract.line_region(tooltip, "Right", line_index)
+                if right_region then
+                    applied = contract.set_translation(
+                        tooltip, right_region, right_source, dispel_name,
+                        "aura.dispel-type", nil, "spell-tooltip", "surface"
+                    ) or applied
+                end
+            else
+                applied = translate_right_service(contract, tooltip, line_data,
+                    line_index, "aura.service-right:") or applied
+            end
+        end
+
+        local translated, slot, source_kind, category
+        if line_type == SPELL_NAME or line_type == UNTYPED_LINE and line_index == 1 then
+            source = raw or source
+            native_name = source or native_name
+            translated, slot, category = translated_name, "aura.name", "spell"
+        elseif enabled and region and source then
+            if id_ok and source == id_label then
+                if line_index == legacy_description_index then
+                    legacy_description_index = line_index + 1
+                end
+                local format
+                format, source_kind = contract.translate_static(id_format, region)
+                translated = format and renderer.render_format(id_format, format, source)
+                slot = "aura.spell-id"
+            elseif line_type == SPELL_DESCRIPTION or line_type == UNTYPED_LINE then
+                -- Match against the current aura's text, including bonuses
+                -- split into separate lines. Legacy descriptions without a
+                -- source pattern still require their expected semantic slot.
+                local fragments_only = not line_data or line_type == UNTYPED_LINE
+                    and line_index ~= legacy_description_index
+                translated = english_raw and ukrainian_raw and renderer.render(
+                    spell_id, "aura", english_raw, ukrainian_raw, source)
+                    or migrated_line(spell_id, source, "aura", tooltip, detail, fragments_only)
+                slot = "aura.description:" .. line_index
+            elseif line_type == SPELL_PASSIVE then
+                translated, source_kind = contract.translate_static(source, region)
+                slot = "aura.passive:" .. line_index
+            end
+        end
+        if enabled and region and source and translated then
+            applied = contract.set_translation(tooltip, region, source, translated,
+                slot, category, "spell-tooltip", source_kind) or applied
+        elseif slot ~= "aura.name" then
+            service_indexes[line_index] = true
         end
     end
 
@@ -709,9 +732,9 @@ adapter.add_structured_aura = function (tooltip, data)
     if not translated_name and not ukrainian_raw then
         dev_log.missing_spell(spell_id, native_name or tostring(spell_id))
     end
-    if options.can_translate("translate_spell") and max_line_index > 0 then
+    if enabled and count > 0 then
         applied = contract.rewrite_generic(
-            tooltip, max_line_index, 1, nil, nil, nil, service_indexes
+            tooltip, math.min(count, contract.max_lines), 1, nil, nil, nil, service_indexes
         ) > 0 or applied
     end
     return applied

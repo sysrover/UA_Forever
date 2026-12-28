@@ -2,9 +2,15 @@ local _, addon_table = ...
 local questie = addon_table.use("questie")
 local options = addon_table.use("options")
 local runtime = addon_table.use("translation_runtime")
+local entries = addon_table.use("entries")
 local quest_names_uk = addon_table.questie_quest_names_uk
 local unregistered_ui = addon_table.questie_unregistered_ui_uk
 local localized_trace
+local objective_sources = {}
+
+questie.get_original_objectives = function (id)
+    return objective_sources[id]
+end
 
 local function translate_existing(_, source)
     if unregistered_ui[source] then return unregistered_ui[source] end
@@ -13,12 +19,49 @@ local function translate_existing(_, source)
     if type(text) == "string" and text ~= "" and not text:find("%", 1, true) then return text end
 end
 
+local function objective_text(entry, id, english)
+    local variants = entry.source_variants and entry.source_variants[3]
+    if variants and variants[english] then return variants[english] end
+    local source = entry.source and entry.source[3]
+    local template = entry[3]
+    if type(template) ~= "string" or english == "This quest is no longer available within the game." then return end
+    local exact = not source or source:gsub("%s+", " ") == english:gsub("%s+", " ")
+    if exact and not template:find("[{$]") then return template end
+    if addon_table.quest_faction and (exact or source:find("%$%d+oa") and template:find("%$%d+oa")) then
+        local resolved = entries.get_entry("quest", id, 3, english)
+        return resolved and resolved[3]
+    end
+end
+
+local function structure(text)
+    local counts = {}
+    for count in text:gmatch("%d+") do counts[#counts + 1] = count end
+    table.sort(counts)
+    local _, breaks = text:gsub("\n%s*\n", "")
+    return table.concat(counts, ","), breaks
+end
+
+local function legacy_objective_matches(db, get, id, title, english, translated)
+    -- Older catalog rows can lack their English objective. Reuse their
+    -- translation only against the matching quest's base text and structure.
+    local actual_title = runtime.safe_string_or_nil(get(id, "name"))
+    if not title or not actual_title or title:find("<[A-Z]+>") or title:match("^REUSE")
+        or title:gsub("%s+", " "):lower() ~= actual_title:gsub("%s+", " "):lower()
+        or not db.Corrections or not db.Corrections.OWNER or type(db.GetProvenance) ~= "function"
+        or db.GetProvenance("Quest", id, "objectivesText") ~= db.Corrections.OWNER then return false end
+    local english_counts, english_breaks = structure(english)
+    local translated_counts, translated_breaks = structure(translated)
+    return english_counts == translated_counts and english_breaks == translated_breaks
+end
+
 local function quest_lookup()
+    objective_sources = {}
     local names_enabled = options.section_enabled("quest_names")
     local text_enabled = options.section_enabled("quest_text")
     if not names_enabled and not text_enabled then return end
 
-    local quests = _G.LibQuestieDB and _G.LibQuestieDB.Quest
+    local db = _G.LibQuestieDB
+    local quests = db and db.Quest
     local get = quests and quests.Get
     local raw = quests and (quests.GetRaw or get)
     local rows = {}
@@ -30,15 +73,29 @@ local function quest_lookup()
                 name = variant.uk
             end
             local objective
-            local source = text_enabled and entry.source and entry.source[3]
-            local text = entry[3]
-            -- Questie uses an ordered array of objective lines. Only replace
-            -- a single line if the catalog records the same English original.
-            if source and type(text) == "string" and not text:find("[{$]")
-                and type(get) == "function" then
+            local source = entry.source and entry.source[3]
+            local variants = entry.source_variants and entry.source_variants[3]
+            -- Get includes the provider's faction and class corrections.
+            if text_enabled and (entry[3] or variants) and type(get) == "function" then
                 local lines = get(id, "objectivesText")
-                if type(lines) == "table" and #lines == 1 and lines[1] == source then
-                    objective = { text }
+                local public_lines = not runtime.is_secret_value(lines) and type(lines) == "table"
+                if public_lines then
+                    for _, line in ipairs(lines) do
+                        if runtime.is_secret_value(line) or type(line) ~= "string" then
+                            public_lines = false
+                            break
+                        end
+                    end
+                end
+                if public_lines and #lines > 0 then
+                    local english = runtime.safe_string_or_nil(table.concat(lines, "\n"))
+                    local translated = english and objective_text(entry, id, english)
+                    if type(translated) == "string" and translated ~= "" and not translated:find("[{$]")
+                        and (source or variants and variants[english]
+                            or legacy_objective_matches(db, get, id, entry.en, english, translated)) then
+                        objective = { translated }
+                        objective_sources[id] = { english }
+                    end
                 end
             end
             if name or objective then rows[id] = { name, objective } end

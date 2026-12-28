@@ -27,6 +27,8 @@ local pending_tooltip
 local tooltip_epoch = 0
 local tooltip_layout_owned = false
 local journal_locale
+local journal_quest_info
+local journal_objectives = {}
 local regions = setmetatable({}, { __mode = "k" })
 for _, value in pairs(text) do translated_values[value] = true end
 local item_tooltip_literals = {}
@@ -343,6 +345,8 @@ translate = function (source)
     if translated_values[source] then return source end
     local translated = text[source]
     if translated then return translated end
+    local objective = journal_objectives[source]
+    if objective and options.section_enabled("quest_text") then return objective end
     if cache[source] then return cache[source] end
     compile_patterns()
     for _, rule in ipairs(patterns) do
@@ -477,6 +481,28 @@ local function translate_journal(addon)
                 if type(line) == "table" and safe_string(line[2]) then
                     line[2] = translate(line[2])
                 end
+            end
+        end
+    end
+end
+
+local function prepare_journal_objectives(addon)
+    local info = addon.DJ and addon.DJ.QuestInfo
+    local faction_quests = addon_table.quest_faction
+    if type(info) ~= "table" or not faction_quests or journal_quest_info == info then return end
+    journal_quest_info = info
+    journal_objectives = {}
+    local variants = addon_table.fojji_quest_objectives_uk
+    for id, data in pairs(info) do
+        local source = type(data) == "table" and data.text
+        if safe_string(source) and source ~= "" then
+            local quest = faction_quests[id] or addon_table.quest_both[id]
+            local original = quest and quest.source and quest.source[3]
+            local translated = variants[source]
+                or quest and (not original or original == source) and quest[3]
+            if safe_string(translated) and translated ~= "" and not translated:find("[{$]") then
+                local prior = journal_objectives[source]
+                journal_objectives[source] = (prior == nil or prior == translated) and translated or false
             end
         end
     end
@@ -676,6 +702,7 @@ integration.prepare = function (rescan)
         end))
     end
     translate_journal(addon)
+    prepare_journal_objectives(addon)
     if InCombatLockdown and InCombatLockdown() then pending_scan = true; return end
     if scanned and not rescan then return end
     pending_scan = false
