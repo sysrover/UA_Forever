@@ -286,19 +286,37 @@ end
 
 -- Inspect tooltips also emit effect rows with type 0. Match their visible
 -- prefix and full description instead of relying on an ordinal in that type.
-local function translate_visible_effect(state, source)
+local function match_visible_effects(effects, line_type, source, triggers, result)
+    for _, effect in ipairs(effects or {}) do
+        if not triggers or triggers[effect.triggerType] then
+            local translated = render_effect(effect, line_type, source)
+            if translated then
+                if result and result ~= translated then return nil, true end
+                result = translated
+            end
+        end
+    end
+    return result
+end
+
+local function translate_visible_effect(state, source, recipe_result_ids)
     local label = source:match("^([^:]+):")
     if not label then return nil end
     local line_type = label == "Equip" and ITEM_SPELL_EQUIP
         or label == "Use" and ITEM_SPELL_USE
         or label == "Chance on hit" and ITEM_SPELL_PROC or nil
     if not line_type then return nil end
-    local result
-    for _, effect in ipairs(state.effects[line_type] or {}) do
-        local translated = render_effect(effect, line_type, source)
-        if translated then
-            if result and result ~= translated then return nil end
-            result = translated
+    local result = match_visible_effects(state.effects[line_type], line_type, source)
+    if result or not recipe_result_ids then return result end
+    local triggers = EFFECT_TRIGGER_BY_LINE[line_type]
+    -- Several items can share a result title. The native effect description
+    -- identifies the right match, and conflicting translations stay unresolved.
+    for _, result_id in ipairs(recipe_result_ids) do
+        if result_id ~= state.item_id then
+            local conflicting
+            result, conflicting = match_visible_effects(client_db.get_spell_effects(result_id),
+                line_type, source, triggers, result)
+            if conflicting then return nil end
         end
     end
     return result
@@ -480,7 +498,7 @@ local function translate_set_line(state, source, region, line_index, count, body
     return translated and indent .. deps().capitalize(translated) or nil
 end
 
-local function translate_shared_line(state, source, region, line_index, recipe_result)
+local function translate_shared_line(state, source, region, line_index, recipe_result_ids)
     if type(source) ~= "string" then return nil end
     local clean = source:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
     local count, body = read_set_bonus(clean)
@@ -498,8 +516,7 @@ local function translate_shared_line(state, source, region, line_index, recipe_r
         translated = catalog.item_effect_prefix.use .. " " .. state.translated_description
     end
     translated = translated
-        or translate_visible_effect(state, clean)
-        or (recipe_result and translate_visible_effect(recipe_result, clean))
+        or translate_visible_effect(state, clean, recipe_result_ids)
         or catalog.translate_item_line(source)
         or strings.find_ui_translation(source, region)
     if not translated and clean ~= source then
@@ -529,7 +546,7 @@ local function translate_structured(tooltip, data, state)
 
     local applied = false
     local effect_indexes = {}
-    local recipe_result
+    local recipe_result_ids
     local transmog_name_index
     local max_line_index = 0
 
@@ -571,14 +588,13 @@ local function translate_structured(tooltip, data, state)
                     -- A recipe includes the crafted item's effects before its
                     -- own learn line. Identify that item from the native title;
                     -- repeated passes may already see a translated FontString.
-                    recipe_result = nil
+                    recipe_result_ids = nil
                     local native_name = (structured_source or source)
                     native_name = native_name and native_name:match("^%s*(.-)%s*$")
                     local _, result_id = client_db.get_name_by_english(native_name)
-                    if result_id and result_id ~= state.item_id
-                        and #(state.effects[ITEM_SPELL_LEARN] or {}) > 0 then
-                        local key = "id:" .. tostring(result_id)
-                        recipe_result = item_cache[key] or make_item_state(result_id, key)
+                    if result_id and #(state.effects[ITEM_SPELL_LEARN] or {}) > 0 then
+                        recipe_result_ids = client_db.get_duplicate_ids_by_english_name(native_name)
+                            or { result_id }
                     end
                     slot = "item.secondary-name:" .. line_index
                 elseif source and state.english_name
@@ -616,7 +632,7 @@ local function translate_structured(tooltip, data, state)
                     -- Recipe learn lines can lack a translated spell effect.
                     -- Use the shared visible-text templates as a fallback.
                     if not translated and source then
-                        translated = translate_shared_line(state, source, region, line_index, recipe_result)
+                        translated = translate_shared_line(state, source, region, line_index, recipe_result_ids)
                         shared_checked = true
                     end
                     slot = "item.effect:" .. tostring(line_type)
@@ -637,7 +653,7 @@ local function translate_structured(tooltip, data, state)
                             and "item.classification:" .. line_index or nil
                     end
                     if not translated and source then
-                        translated = translate_shared_line(state, source, region, line_index, recipe_result)
+                        translated = translate_shared_line(state, source, region, line_index, recipe_result_ids)
                         shared_checked = true
                         slot = translated and "item.shared-line:" .. line_index or nil
                     end
@@ -647,7 +663,7 @@ local function translate_structured(tooltip, data, state)
                 -- specialized TooltipData types. The fallback must run after
                 -- every semantic branch, rather than only for type 0.
                 if not translated and not shared_checked and source and line_index > 1 then
-                    translated = translate_shared_line(state, source, region, line_index, recipe_result)
+                    translated = translate_shared_line(state, source, region, line_index, recipe_result_ids)
                     slot = translated and "item.shared-line:" .. line_index or slot
                 end
                 if translated and source and region then

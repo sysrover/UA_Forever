@@ -3864,6 +3864,7 @@ T["You already have everyone's recipes."] = "Ви вже маєте рецепт
 T["You can't make this yet."] = "Ви поки не можете цього виготовити."
 T["Your character"] = "Ваш персонаж"
 T["Your character's grunts and shouts in combat."] = "Вигуки й інші звуки вашого персонажа в бою."
+T["Your characters"] = "Ваші персонажі"
 T["Your chat windows keep their messages through a /reload."] = "Вікна чату зберігають повідомлення після /reload."
 T["Your gold"] = "Ваше золото"
 T["Your guild's professions, and who can make what"] = "Професії гільдії та що вміє виготовляти кожен учасник"
