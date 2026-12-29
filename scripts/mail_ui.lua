@@ -8,13 +8,17 @@ local runtime = addon_table.use("translation_runtime")
 local fonts = addon_table.use("fonts")
 local tooltips = addon_table.use("tooltips")
 local item_db = addon_table.use("item_client_db")
+local entries = addon_table.use("entries")
 local utils = addon_table.use("utils")
 local delivery_headers = addon_table.forever_surface_ui.mail.item_deliveries
+local system_headers = addon_table.forever_surface_ui.mail.system_headers
 local letter_bodies = addon_table.forever_surface_ui.mail.letter_bodies
 local hooks = addon_table.use("translation_hooks").bind("mail_ui")
 
 local original_mail_widths = setmetatable({}, { __mode = "k" })
 local letter_body_display
+local letter_body_source, letter_body_id
+local letter_index, letter_index_player
 local letter_sender_label
 local hidden_letter_sender
 
@@ -22,21 +26,53 @@ local function letter_body_matches(_, expected)
     return letter_body_display == expected
 end
 
-local function get_letter(region, source)
-    local previous = runtime.get(region)
-    if previous and previous.owner == "mail-letter" and source == previous.translated then
-        source = previous.source
-    end
-    return source and letter_bodies[source], source
+local function current_mail_id()
+    local id = _G.InboxFrame and _G.InboxFrame.openMailID
+    if not runtime.is_secret_value(id) and type(id) == "number" and id > 0 then return id end
 end
 
-local function translate_letter_body(region, source)
-    local letter, original = get_letter(region, source)
-    local translated = type(letter) == "table" and letter.text or letter
-    if not translated then return end
+local function read_mail_header(id)
+    if not id or type(_G.GetInboxHeaderInfo) ~= "function" then return end
+    local ok, _, _, sender, subject, _, _, _, _, _, _, _, can_reply = pcall(_G.GetInboxHeaderInfo, id)
+    if not ok then return end
+    return runtime.safe_string_or_nil(sender), runtime.safe_string_or_nil(subject),
+        not runtime.is_secret_value(can_reply) and not can_reply
+end
+
+local function render_letter(text, player)
+    return (text:gsub("%$[bB]", "\r\n"):gsub("%$[nN]", function (token)
+        return player or token
+    end))
+end
+
+local function letter_key(text)
+    return (text:gsub("%$[bB]", " "):gsub("|n", " "):gsub("%s+", " "):match("^%s*(.-)%s*$"))
+end
+
+local function get_letter(source)
+    local player
+    if type(_G.UnitName) == "function" then
+        local ok, name = pcall(_G.UnitName, "player")
+        if ok then player = runtime.safe_string_or_nil(name) end
+    end
+    if not letter_index or letter_index_player ~= player then
+        letter_index, letter_index_player = {}, player
+        for template, letter in pairs(letter_bodies) do
+            letter_index[letter_key(template)] = letter
+            if player and template:find("%$[nN]") then
+                letter_index[letter_key(render_letter(template, player))] = letter
+            end
+        end
+    end
+    local letter = letter_index[letter_key(source)]
+    local text = type(letter) == "table" and letter.text or letter
+    return text and render_letter(text, player), type(letter) == "table" and letter.sender_id
+end
+
+local function translate_letter_body(region, source, translated)
     runtime.apply(region, {
         owner = "mail-letter", slot = "mail.body", section = "mail",
-        source = original, translated = translated,
+        source = source, translated = translated,
         option = "translate_string", priority = runtime.PRIORITY.DOMAIN,
         surface = registry.get("mail"), visible_matches = letter_body_matches,
         reapply_cached = true, defer_if_protected = false,
@@ -51,18 +87,15 @@ local function restore_letter_sender()
     hidden_letter_sender = nil
 end
 
-local function update_letter_sender(letter)
-    local npc = type(letter) == "table" and addon_table.npc
-        and addon_table.npc[letter.sender_id]
+local function update_letter_sender(source, translated)
     local owner = _G.OpenMailSender
     local sender = owner and owner.Name
-    if not npc or not sender or not runtime.can_write_text(sender) then
+    if not translated or not sender or not runtime.can_write_text(sender) then
         restore_letter_sender()
         return
     end
-    local ok, source = pcall(sender.GetText, sender)
-    source = ok and runtime.safe_string_or_nil(source)
-    if not source or source ~= npc.en then
+    local ok, native_text = pcall(sender.GetText, sender)
+    if not ok or runtime.safe_string_or_nil(native_text) ~= source then
         restore_letter_sender()
         return
     end
@@ -76,7 +109,7 @@ local function update_letter_sender(letter)
     -- Native reply reads the original FontString, including in gamepad mode.
     if not runtime.apply(letter_sender_label, {
         owner = "mail-letter-sender", slot = "mail.sender", section = "mail",
-        source = source, translated = npc[1],
+        source = source, translated = translated,
         option = "translate_string", priority = runtime.PRIORITY.DOMAIN,
         surface = registry.get("mail"), defer_if_protected = false,
     }) then
@@ -92,16 +125,20 @@ end
 
 local function observe_letter_body(region, source)
     source = runtime.safe_string_or_nil(source)
-    if runtime.is_applying(region) then
-        letter_body_display = source
-        return
-    end
+    letter_body_display = source
+    if runtime.is_applying(region) then return end
+    local id = current_mail_id()
     local previous = runtime.get(region)
-    if previous and previous.owner == "mail-letter" and source ~= previous.source then
+    if previous and previous.owner == "mail-letter"
+        and (source ~= previous.source or id ~= letter_body_id) then
         runtime.invalidate(region)
     end
-    letter_body_display = source and letter_bodies[source] and source or nil
-    if letter_body_display then translate_letter_body(region, letter_body_display) end
+    letter_body_source, letter_body_id = source, id
+end
+
+local function clear_open_letter()
+    letter_body_display, letter_body_source, letter_body_id = nil, nil, nil
+    restore_letter_sender()
 end
 
 local function widen_mail_region(region, extra_width)
@@ -233,22 +270,34 @@ local function translate_open_mail_button(button)
     end
 end
 
-local function translate_delivery_subject(mail_id, region)
-    if not region or type(_G.GetInboxHeaderInfo) ~= "function" then return false end
-    local ok, _, _, sender, subject = pcall(_G.GetInboxHeaderInfo, mail_id)
-    if not ok or runtime.is_secret_value(sender) or runtime.is_secret_value(subject)
-        or type(sender) ~= "string" or type(subject) ~= "string" then return false end
+local function translate_mail_header(region, slot, source, translated)
+    if not region or not translated then return false end
+    return runtime.apply(region, {
+        owner = "mail-delivery", slot = slot, section = "mail",
+        source = source, translated = translated,
+        option = "translate_string", priority = runtime.PRIORITY.DOMAIN,
+        surface = registry.get("mail"), reapply_cached = true,
+    })
+end
+
+local function get_system_header(sender, subject, non_replyable)
+    local record = non_replyable and sender and system_headers[sender]
+    if record and subject and record.subjects[subject] then return record end
+end
+
+local function npc_sender_name(sender, sender_id)
+    local npc = sender_id and addon_table.npc and addon_table.npc[sender_id]
+    if npc and npc.en == sender then return npc[1] end
+end
+
+local function translate_delivery_subject(sender, subject, region)
+    if not region or not sender or not subject then return false end
     local deliveries = delivery_headers[sender]
     local item_id = deliveries and deliveries[subject]
     if not item_id then return false end
     local translated = item_db.get_name(item_id)
     if type(translated) ~= "string" or translated == "" then return false end
-    return runtime.apply(region, {
-        owner = "mail-delivery", slot = "mail.subject", section = "mail",
-        source = subject, translated = utils.cap(translated),
-        option = "translate_string", priority = runtime.PRIORITY.DOMAIN,
-        surface = registry.get("mail"), reapply_cached = true,
-    })
+    return translate_mail_header(region, "mail.subject", subject, utils.cap(translated))
 end
 
 local function update_inbox_row(index)
@@ -264,7 +313,14 @@ local function update_inbox_row(index)
     local button = _G[prefix .. "Button"]
     local mail_id = button and button.index
     if runtime.is_secret_value(mail_id) or type(mail_id) ~= "number" then return end
-    if translate_delivery_subject(mail_id, _G[prefix .. "Subject"]) then return end
+    local sender, subject, non_replyable = read_mail_header(mail_id)
+    local system = get_system_header(sender, subject, non_replyable)
+    if system then
+        translate_mail_header(_G[prefix .. "Subject"], "mail.subject", subject, system.subjects[subject])
+        translate_mail_header(_G[prefix .. "Sender"], "mail.sender", sender, npc_sender_name(sender, system.sender_id))
+        return
+    end
+    if translate_delivery_subject(sender, subject, _G[prefix .. "Subject"]) then return end
     if type(_G.GetInboxInvoiceInfo) ~= "function" then return end
     -- GetInboxText marks letters read. Retry missing invoice data on Update.
     local ok, invoice_type = pcall(_G.GetInboxInvoiceInfo, mail_id)
@@ -279,15 +335,28 @@ end
 
 local function update_open_mail_controls()
     local frame, body = _G.OpenMailFrame, _G.OpenMailBodyText
-    local letter
-    if letter_bodies and body and letter_body_display and frame then
+    local id = current_mail_id()
+    local sender, subject, non_replyable = read_mail_header(id)
+    local system = get_system_header(sender, subject, non_replyable)
+    local sender_name = system and npc_sender_name(sender, system.sender_id)
+    local known_letter
+    if body and frame and sender and non_replyable and letter_body_source and id == letter_body_id then
         local ok, visible = pcall(frame.IsVisible, frame)
         if ok and not runtime.is_secret_value(visible) and visible == true then
-            letter = get_letter(body, letter_body_display)
-            translate_letter_body(body, letter_body_display)
+            local translated, sender_id = get_letter(letter_body_source)
+            if translated then
+                known_letter = true
+                translate_letter_body(body, letter_body_source, translated)
+                sender_name = sender_name or npc_sender_name(sender, sender_id)
+                    or (entries.lookup_name and entries.lookup_name("npc", sender))
+            end
         end
     end
-    update_letter_sender(letter)
+    if body and not non_replyable then
+        local claim = runtime.get(body)
+        if claim and claim.owner == "mail-letter" then runtime.invalidate(body) end
+    end
+    update_letter_sender(sender, sender_name)
     for _, name in ipairs(open_mail_labels) do
         translate_mail_region(_G[name])
     end
@@ -299,10 +368,12 @@ local function update_open_mail_controls()
     end
     -- Recognize known deliveries by headers; ordinary player text stays native.
     -- Auction sender/subject translation runs after native rendering below.
-    local id = _G.InboxFrame and _G.InboxFrame.openMailID
-    if id and not runtime.is_secret_value(id) and type(id) == "number"
-        and translate_delivery_subject(id, _G.OpenMailSubject) then return end
-    if not id or type(_G.GetInboxText) ~= "function" then return end
+    if system then
+        translate_mail_header(_G.OpenMailSubject, "mail.subject", subject, system.subjects[subject])
+        return
+    end
+    if translate_delivery_subject(sender, subject, _G.OpenMailSubject) then return end
+    if known_letter or not id or type(_G.GetInboxText) ~= "function" then return end
     local ok, _, _, _, _, invoice = pcall(_G.GetInboxText, id)
     if not ok or runtime.is_secret_value(invoice) or invoice ~= true then return end
     -- No persistent SetText hooks on these two fields: a reused mail frame
@@ -451,7 +522,7 @@ mail_ui.prepare = function ()
     hooks.region(_G.OpenMailFrame, "Update", update_open_mail_controls)
     hooks.region_script(_G.OpenMailFrame, "OnShow", update_open_mail_controls,
         "open-mail-controls")
-    hooks.region_script(_G.OpenMailFrame, "OnHide", restore_letter_sender,
+    hooks.region_script(_G.OpenMailFrame, "OnHide", clear_open_letter,
         "open-mail-sender")
     hooks.region_script(_G.InboxFrame, "OnShow", update_inbox_controls,
         "inbox-controls")

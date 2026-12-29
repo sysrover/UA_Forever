@@ -22,9 +22,20 @@ local function safe_string(value)
     return type(value) == "string" and value ~= "" and value or nil
 end
 
-local function npc_id()
-    local ok, id = pcall(utils.npc_id_from_unit_id, "npc")
-    return ok and id or nil
+local function npc_name()
+    local ok, name = pcall(_G.UnitName, "npc")
+    return ok and safe_string(name) or nil
+end
+
+local function npc_id(name)
+    local ok, guid = pcall(_G.UnitGUID, "npc")
+    if ok and safe_string(guid) then return utils.npc_id_from_guid(guid) end
+    -- A dialog can still have a public NPC name when its GUID is restricted.
+    -- Object greetings use a separate lookup and have no NPC unit.
+    local exists_ok, exists = pcall(_G.UnitExists, "npc")
+    if not exists_ok or runtime.is_secret_value(exists) or exists ~= true then return end
+    name = name or npc_name()
+    if name then return entries.lookup_id("npc", name) end
 end
 
 local function apply(region, slot, source, translated, category, option)
@@ -185,17 +196,16 @@ local function gossip_title(frame, source)
     if options.can_lookup_section and not options.can_lookup_section("npc_tooltips") then return end
     if not frame or type(frame.GetTitleText) ~= "function"
         or not safe_string(source) or not options.can_lookup("translate_npc") then return end
-    local unit_ok, unit_name = pcall(_G.UnitName or function () end, "npc")
-    if not unit_ok then return end
-    if not safe_string(unit_name) or source ~= unit_name then return end
-    local id = npc_id()
+    local unit_name = npc_name()
+    if not unit_name or source ~= unit_name then return end
+    local id = npc_id(unit_name)
     local entry = id and entries.get_entry("npc", id)
     local translated = entry and safe_string(entry[1])
     if not translated then return end
     local ok, region = pcall(frame.GetTitleText, frame)
     if not ok or not region then return end
     local text_ok, current = pcall(region.GetText, region)
-    if not text_ok or current ~= source then return end
+    if not text_ok or safe_string(current) ~= source then return end
     apply(region, "npc.name", source, utils.cap(translated), nil,
         "translate_npc")
 end

@@ -118,6 +118,7 @@ local function prepare_glossary()
     local at = addon_table
     local glossary = {}
     local npc_names = {}
+    local npc_name_ids = {}
 
     -- collect text-key entries: misc, string, object, zone
     for _, entry_type in ipairs({ "misc", "string", "object", "zone" }) do
@@ -154,12 +155,17 @@ local function prepare_glossary()
 
     -- Item names stay in item_client_db; NPC/quest vocabulary stays contextual.
     for _, entry_type in ipairs({ "npc", "quest_faction", "quest_both" }) do
-        for _, entry_value in pairs(at[entry_type]) do
+        for id, entry_value in pairs(at[entry_type]) do
             if entry_value.en then
                 -- Build the exact NPC index during the existing startup pass.
                 -- Display callbacks must not scan or normalize the NPC catalog.
                 if entry_type == "npc" then
                     local name, text = entry_value.en, entry_value[1]
+                    if type(id) == "number" and type(name) == "string" and name ~= "" then
+                        local previous_id = npc_name_ids[name]
+                        if previous_id == nil then npc_name_ids[name] = id
+                        elseif previous_id ~= id then npc_name_ids[name] = false end
+                    end
                     if type(name) == "string" and type(text) == "string" and text ~= ""
                         and text ~= name and not text:find("{%d+}") and not text:find("#", 1, true) then
                         local previous = npc_names[name]
@@ -177,6 +183,7 @@ local function prepare_glossary()
 
     at.glossary = glossary
     entries.npc_names = npc_names
+    entries.npc_name_ids = npc_name_ids
 end
 
 local function prepare_name_lookup()
@@ -274,6 +281,9 @@ entries.lookup_name = function (category, english)
 end
 
 entries.lookup_id = function (category, english)
+    if category == "npc" then
+        return entries.npc_name_ids and entries.npc_name_ids[english] or nil
+    end
     if category == "spell" then
         return type(spell_db.get_id_by_english_name) == "function"
             and spell_db.get_id_by_english_name(english) or nil
