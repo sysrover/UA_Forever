@@ -322,6 +322,7 @@ registry.register_defaults = function (translate_frame)
             "UIWidgetObjectiveTrackerMixin.LayoutContents",
             "QueueStatusEntry_SetUpActiveWorldPVP",
             "QueueStatusButtonMixin.ShowContextMenu",
+            "GossipFrame.GreetingPanel.ScrollBox.OnInitializedFrame",
             "GossipGreetingTextMixin.Setup", "GossipOptionButtonMixin.Setup",
             "GossipFrameSharedMixin.SetGossipTitle",
             "GossipSharedAvailableQuestButtonMixin.Setup",

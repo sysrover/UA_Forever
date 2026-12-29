@@ -3,7 +3,38 @@ local panel = addon_table.use("group_loot_ui")
 local ui = addon_table.use("panel_ui_adapter").bind("group-loot")
 local runtime = addon_table.use("translation_runtime")
 local registry = addon_table.use("translation_registry")
+local resolver = addon_table.use("translation_resolver")
 ui.verified_build = "1.60.1.70862"
+
+local function translate_alert_currency(region)
+    runtime.invalidate(region)
+    local source = ui.text(region)
+    if not source then return end
+    local quantity, name = source:match("^(%d+%s+)(.+)$")
+    if not name then
+        ui.label(region)
+        return
+    end
+    local translated = resolver.find_ui(name, region)
+    if translated and translated ~= name then
+        ui.apply(region, quantity .. translated)
+    end
+end
+
+local function translate_loot_alert(frame)
+    if runtime.is_secret_value(frame) or not frame then return end
+    runtime.invalidate(frame.Label)
+    ui.label(frame.Label)
+
+    local is_currency = frame.isCurrency
+    if runtime.is_secret_value(is_currency) then
+        runtime.invalidate(frame.ItemName)
+    elseif is_currency then
+        translate_alert_currency(frame.ItemName)
+    else
+        ui.item(frame.ItemName, frame.hyperlink)
+    end
+end
 
 local function item_name(row)
     if not row or not runtime.can_write_text(row) then return end
@@ -59,4 +90,8 @@ panel.prepare = function ()
     registry.declare_hook({ id = "group-loot:item-display", surface = ui.surface.id,
         kind = "global", target = "GroupLootFrame_SetupItemDisplay", callback = prepare_roll,
         blizzardAddon = "Blizzard_UIPanels_Game", verifiedBuild = ui.verified_build })
+    -- The queue stores its own setup function and calls it on every reuse.
+    -- The bonus-roll alert calls the global function directly.
+    ui.hooks.region(_G.LootAlertSystem, "setUpFunction", translate_loot_alert)
+    ui.hooks.global("LootWonAlertFrame_SetUp", translate_loot_alert)
 end

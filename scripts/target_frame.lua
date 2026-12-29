@@ -153,7 +153,12 @@ target_frame.refresh = function ()
 end
 
 target_frame.prepare = function ()
-    hooks.region(_G.TargetFrame, "Update", target_frame.refresh)
+    -- UNIT_NAME_UPDATE can rewrite the name without calling TargetFrame:Update.
+    if not hooks.global("UnitFrame_Update", function (frame)
+        if frame == _G.TargetFrame then update_target_name() end
+    end) then
+        hooks.region(_G.TargetFrame, "Update", target_frame.refresh)
+    end
     hooks.region(_G.TargetFrame, "CheckDead", update_status)
     local pet_name = _G.PetName
     if pet_name and not is_secret(pet_name) then

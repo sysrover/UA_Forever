@@ -10,9 +10,13 @@ local gossip_ui = addon_table.use("gossip_ui")
 local scheduler = addon_table.use("translation_scheduler")
 local utils = addon_table.use("utils")
 local hooks = addon_table.use("translation_hooks").bind("gossip")
+local profiler = addon_table.use("performance_profile")
 
 local element_extent_overrides = setmetatable({}, { __mode = "k" })
 local hooked_extent_views = setmetatable({}, { __mode = "k" })
+local registered_scroll_boxes = setmetatable({}, { __mode = "k" })
+local row_hook = "GossipFrame.GreetingPanel.ScrollBox.OnInitializedFrame"
+local setup_hook = "GossipGreetingTextMixin.Setup"
 
 local function safe_string(value)
     if type(_G.issecretvalue) == "function" then
@@ -29,7 +33,8 @@ end
 
 local function npc_id(name)
     local ok, guid = pcall(_G.UnitGUID, "npc")
-    if ok and safe_string(guid) then return utils.npc_id_from_guid(guid) end
+    local id = ok and safe_string(guid) and utils.npc_id_from_guid(guid)
+    if id then return id end
     -- A dialog can still have a public NPC name when its GUID is restricted.
     -- Object greetings use a separate lookup and have no NPC unit.
     local exists_ok, exists = pcall(_G.UnitExists, "npc")
@@ -70,8 +75,7 @@ local function ensure_gossip_extent_hook()
     if not calculator_ok or type(calculator) ~= "function" then return end
     local installed = pcall(view.SetElementExtentCalculator, view,
         function (data_index, element_data)
-            local calculated = calculator(data_index, element_data)
-            return element_extent_overrides[element_data] or calculated
+            return element_extent_overrides[element_data] or calculator(data_index, element_data)
         end)
     if not installed then return end
     hooked_extent_views[view] = true
@@ -89,7 +93,10 @@ local function refresh_gossip_element_layout(frame, extent_region)
     local data_ok, element_data = pcall(frame.GetElementData, frame)
     local height_ok, height = pcall(extent_region.GetHeight, extent_region)
     if not data_ok or type(element_data) ~= "table"
-        or not height_ok or type(height) ~= "number" or height <= 0 then return end
+        or runtime.is_secret_value(element_data)
+        or not height_ok or runtime.is_secret_value(height)
+        or type(height) ~= "number" or height <= 0
+        or element_extent_overrides[element_data] == height then return end
     element_extent_overrides[element_data] = height
     scheduler.request("gossip-element-layout", nil, function ()
         local current_ok, current_view = pcall(scroll_box.GetView, scroll_box)
@@ -149,10 +156,11 @@ local function quest_title(button, info)
     if applied then refresh_gossip_element_layout(button) end
 end
 
-local function greeting(frame, source)
+local function greeting(frame, source, hook_name)
+    hook_name = hook_name or setup_hook
     auto_scan.surface_event("gossip", "GOSSIP_SHOW")
-    auto_scan.surface_hook("gossip", "GossipGreetingTextMixin.Setup", true, true)
-    auto_scan.surface_attempt("gossip", "GossipGreetingTextMixin.Setup")
+    auto_scan.surface_hook("gossip", hook_name, true, true)
+    auto_scan.surface_attempt("gossip", hook_name)
     local region = frame and frame.GreetingText
     if not region then return end
     if not safe_string(source) or not options.can_lookup("translate_gossip") then
@@ -167,7 +175,9 @@ local function greeting(frame, source)
     if not applied then return end
     if type(frame.SetSize) == "function" and type(region.GetHeight) == "function" then
         local ok, height = pcall(region.GetHeight, region)
-        if ok and type(height) == "number" then pcall(frame.SetSize, frame, 270, height) end
+        if ok and not runtime.is_secret_value(height) and type(height) == "number" then
+            pcall(frame.SetSize, frame, 270, height)
+        end
     end
     refresh_gossip_element_layout(frame, region)
 end
@@ -196,9 +206,8 @@ local function gossip_title(frame, source)
     if options.can_lookup_section and not options.can_lookup_section("npc_tooltips") then return end
     if not frame or type(frame.GetTitleText) ~= "function"
         or not safe_string(source) or not options.can_lookup("translate_npc") then return end
-    local unit_name = npc_name()
-    if not unit_name or source ~= unit_name then return end
-    local id = npc_id(unit_name)
+    -- SetGossipTitle receives UnitName("npc") directly from the client's Update.
+    local id = npc_id(source)
     local entry = id and entries.get_entry("npc", id)
     local translated = entry and safe_string(entry[1])
     if not translated then return end
@@ -210,13 +219,42 @@ local function gossip_title(frame, source)
         "translate_npc")
 end
 
+local function row_initialized(_, frame, data)
+    if options.work_enabled and not options.work_enabled("gossip") then return end
+    if runtime.is_secret_value(data) or type(data) ~= "table" then return end
+    local kind = data.buttonType
+    if runtime.is_secret_value(kind) or type(kind) ~= "number" then return end
+    if kind == _G.GOSSIP_BUTTON_TYPE_TITLE then
+        greeting(frame, data.text, row_hook)
+    elseif kind == _G.GOSSIP_BUTTON_TYPE_OPTION then
+        option(frame, data.info)
+    elseif kind == _G.GOSSIP_BUTTON_TYPE_AVAILABLE_QUEST or kind == _G.GOSSIP_BUTTON_TYPE_ACTIVE_QUEST then
+        quest_title(frame, data.info)
+    end
+end
+
+local function prepare_scroll_box()
+    local box = gossip_scroll_box()
+    local event = _G.ScrollBoxListMixin and ScrollBoxListMixin.Event
+        and ScrollBoxListMixin.Event.OnInitializedFrame
+    if not box or not event or type(box.RegisterCallback) ~= "function" then return false end
+    if registered_scroll_boxes[box] then return true end
+    local callback = profiler.wrap and profiler.wrap(row_hook, row_initialized) or row_initialized
+    local ok = pcall(box.RegisterCallback, box, event, callback, registered_scroll_boxes)
+    if ok then registered_scroll_boxes[box] = true end
+    auto_scan.surface_hook("gossip", row_hook, ok, false)
+    return ok
+end
+
 gossip_ui.prepare = function ()
     ensure_gossip_extent_hook()
     hooks.region(_G.GossipFrameSharedMixin, "SetGossipTitle", gossip_title)
     hooks.region(_G.GossipFrame, "SetGossipTitle", gossip_title)
+    -- The ScrollBox initializes actual pooled rows after the XML mixin methods
+    -- have already been copied and after the row is bound to its data.
+    if prepare_scroll_box() then return end
     local greeting_hook = hooks.region(_G.GossipGreetingTextMixin, "Setup", greeting)
-    auto_scan.surface_hook("gossip", "GossipGreetingTextMixin.Setup",
-        greeting_hook, false)
+    auto_scan.surface_hook("gossip", setup_hook, greeting_hook, false)
     hooks.region(_G.GossipOptionButtonMixin, "Setup", option)
     hooks.region(_G.GossipSharedAvailableQuestButtonMixin, "Setup", quest_title)
     hooks.region(_G.GossipSharedActiveQuestButtonMixin, "Setup", quest_title)
