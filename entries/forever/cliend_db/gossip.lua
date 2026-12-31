@@ -8488,6 +8488,20 @@ local rows = {
     ["2687:haddyuhnonorlehybyceorhsornefysdfrbdtslecgintejeinaycemeyfathebtdontthmytsusyuidtobytm"] = { ["english"] = { [1] = "Hiya! Did you happen on our little hideaway by chance or has our name finally spread far beyond this little clearing in the jungle? In any case, make yourself at home but DO NOT TOUCH my tools unless you intend to buy them." }, ["npcs"] = { [1] = 2687 }, ["priority"] = 3, ["roles"] = { ["greeting"] = true }, ["text"] = "Привіт! Ти випадково {стать:натрапив:натрапила} на наш сховок чи чутка про нас нарешті пішла далі за цю маленьку галявину в джунглях? Хай там як, почувайся як удома, але НЕ ЧІПАЙ моїх інструментів, якщо не збираєшся їх купувати." },
     ["5111:azpn"] = { ["english"] = { [1] = "Alcaz Prison" }, ["npcs"] = { [1] = 5111 }, ["priority"] = 3, ["roles"] = { ["reply"] = true }, ["text"] = "В’язниця Альказ" },
     ["5111:oftectofdwmhisslidttssasmesepnfrteaswt"] = { ["english"] = { [1] = "Off the coast of Dustwallow Marsh is a small island that serves as a more secure prison for the Alliance's worst." }, ["npcs"] = { [1] = 5111 }, ["priority"] = 3, ["roles"] = { ["greeting"] = true }, ["text"] = "Біля узбережжя Бруднолипкої трясовини є невеликий острів. Там Альянс тримає своїх найнебезпечніших злочинців у в’язниці посиленої охорони." },
+    [1001597304] = {
+        ["english"] = { [1] = "Welcome, <class>, to the Misty Pine. If you are weary from your travels, feel free to rest and warm yourself inside. And perhaps if you've some spare time, you could assist me in some tasks." },
+        ["text"] = "Вітаю в «Імлистій Сосні», {клас:к}. Якщо дорога тебе втомила, заходь, відпочинь і зігрійся. А якщо матимеш трохи часу, може, допоможеш мені з кількома справами.",
+        ["npcs"] = { [1] = 1253 },
+        ["priority"] = 3,
+        ["roles"] = { ["greeting"] = true },
+    },
+    [3276302572] = {
+        ["english"] = { [1] = "Burninate's the name, smithin's my game." },
+        ["text"] = "Звати мене Вогнерод, а моя справа — ковальство.",
+        ["npcs"] = { [1] = 14624 },
+        ["priority"] = 3,
+        ["roles"] = { ["greeting"] = true },
+    },
 }
 addonTable.gossip_hashed = { ["version"] = 1 }
 addonTable.gossip_hashed.rows = rows

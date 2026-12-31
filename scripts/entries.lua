@@ -1024,6 +1024,14 @@ entries.translate_quest_objective_task = function (text, quest_id, objective_sou
             objective_text, quest_id, objective_source))
     end
 
+    local optional_task = text:match("^(.-%S)%s+%(Optional%)$")
+    local optional_format = optional_task and addon_table.forever_ui
+        and addon_table.forever_ui["%s (Optional)"]
+    if optional_format then
+        return finish(string_format(optional_format,
+            entries.translate_quest_objective_task(optional_task, quest_id, objective_source)))
+    end
+
     -- QUEST_FACTION_NEEDED uses %s for both standings or formatted numbers.
     local faction_prefix, faction_tail = text:match("^(.+%s+/%s+)(.+)$")
     if faction_prefix then

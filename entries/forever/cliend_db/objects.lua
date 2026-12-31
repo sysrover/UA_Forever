@@ -8943,6 +8943,8 @@ addonTable.object = {
     ["Zephyrseed Cone"] = "Шишка вітронасінника",
     ["Grudgekeeper"] = "Хранитель кривд",
     ["Unholy Conduit"] = "Нечестивий провідник",
+    ["Boat to Stormwind"] = "Корабель до Штормовію",
+    ["Winter Veil Gift"] = "Подарунок Зимової Покрови",
 }
 
 addonTable.translate_object_name = function (name)
