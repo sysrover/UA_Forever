@@ -525,7 +525,30 @@ local function trainer_api_requirements(region, context)
     local prefix = runtime.safe_string_or_nil(_G.REQUIRES_LABEL)
     if not prefix then return nil end
     return prefix .. " " .. table.concat(native),
-        (resolver.find_ui(prefix, region) or prefix) .. " " .. table.concat(translated)
+        surface_text.requirements(table.concat(translated))
+end
+
+local function translate_training_points(region, template, slot)
+    if not region or runtime.is_applying(region) then return end
+    local source = text_from(region)
+    template = runtime.safe_string_or_nil(template)
+    if not source or not template or not renderer.matches_format(template, source) then return end
+    local translated_template = resolver.find_ui(template, region)
+    local translated = translated_template and renderer.render_format(template, translated_template, source)
+    if not translated or translated == source then return end
+    return runtime.apply(region, {
+        owner = "skills", slot = slot, source = source, translated = translated,
+        priority = runtime.PRIORITY.DOMAIN, option = "translate_string",
+        section = "trainer", surface = registry.get("trainer"), reapply_cached = true,
+    })
+end
+
+local function translate_training_cost(region)
+    return translate_training_points(region, _G.TRAINING_POINTS_ABBREV, "trainer.training-cost")
+end
+
+local function translate_training_balance(region)
+    return translate_training_points(region, _G.TRAINING_POINTS, "trainer.training-points")
 end
 
 local function translate_trainer_row(row, element_data)
@@ -548,15 +571,34 @@ local function translate_trainer_row(row, element_data)
             trainer_rows[row] = { index = index, trainer_type = trainer_type }
         else trainer_rows[row] = nil end
     end
-    for _, key in ipairs({ "name", "nameSubText", "alternateCost" }) do
+    local can_fit_name = type(row.UpdateNameWidth) == "function"
+    local name_width_changed = false
+    for _, key in ipairs({ "name", "nameSubText" }) do
         local region = row[key]
         local category = key == "name" and "skill" or nil
         local slot = key == "name" and "skill.name" or nil
         local function translate(current)
-            if not runtime.is_applying(current) then translate_trainer_region(current, category, slot) end
+            if not runtime.is_applying(current) then
+                return translate_trainer_region(current, category, slot)
+            end
         end
         hooks.region(region, "SetText", translate)
-        if region then translate(region) end
+        if region then
+            local before = can_fit_name and text_from(region)
+            if translate(region) and before and before ~= text_from(region) then
+                name_width_changed = true
+            end
+        end
+    end
+    local cost = row.alternateCost
+    -- A training-points update rewrites the same cost and changes its color.
+    -- A newly initialized row also needs its first cost translated here.
+    hooks.region(cost, "SetFormattedText", translate_training_cost, "trainer")
+    local cost_changed = visible(cost) and translate_training_cost(cost)
+    -- Camelot measured the native name, rank and price before our post-hook.
+    if can_fit_name and (name_width_changed or cost_changed) and not runtime.combat_locked()
+        and runtime.can_write_text(row.name) and runtime.can_write_text(row.nameSubText) then
+        pcall(row.UpdateNameWidth, row)
     end
     -- The native initializer writes this field before its post-hook receives
     -- the new elementData. Never query the preceding pooled service in SetText.
@@ -679,6 +721,8 @@ local function translate_trainer_rows()
     translate_trainer_static_region(_G.ClassTrainerFrameSkillStepButtonName)
     local requirements = _G.ClassTrainerFrameSkillStepButtonSubText
     local frame = _G.ClassTrainerFrame
+    local training_points = frame and frame.trainingPoints
+    if visible(training_points) then translate_training_balance(training_points.text) end
     if frame and frame.skillStepButton then translate_trainer_row(frame.skillStepButton)
     else translate_trainer_requirements(requirements) end
     translate_trainer_title()
@@ -699,10 +743,13 @@ end
 skills.prepare = function ()
     local trainer_frame = _G.ClassTrainerFrame
     local trainer_scroll_box = trainer_frame and trainer_frame.ScrollBox
-    hooks.global("ClassTrainerFrame_Update", translate_trainer_rows)
+    local training_points = trainer_frame and trainer_frame.trainingPoints
+    hooks.region(training_points and training_points.text, "SetFormattedText",
+        translate_training_balance, "trainer")
+    hooks.global("ClassTrainerFrame_Update", translate_trainer_rows, "trainer")
     hooks.global("ClassTrainerFrame_InitServiceButton", function (button, element_data)
         translate_trainer_row(button, element_data)
-    end)
+    end, "trainer")
     hook_owner(trainer_frame, "SetTitle", translate_trainer_title)
     hooks.region_script(trainer_frame, "OnShow", translate_trainer_rows,
         "trainer-rows")
